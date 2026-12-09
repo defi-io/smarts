@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Check the exact PR head locally before requesting its merge on GitHub.
+set -euo pipefail
+
+fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+usage() { printf 'Usage: bin/merge-pr PR_NUMBER [--merge|--squash|--rebase]\n'; }
+if [[ "${1:-}" == "--help" ]]; then usage; exit 0; fi
+[[ $# -ge 1 && $# -le 2 ]] || { usage >&2; exit 2; }
+[[ "$1" =~ ^[1-9][0-9]*$ ]] || fail "Supply a PR number for this repository."
+pr_number="$1"
+strategy="${2:---merge}"
+case "$strategy" in --merge|--squash|--rebase) ;; *) fail "Unsupported merge strategy: $strategy" ;; esac
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+repository="defi-io/smarts"
+
+require_clean() {
+  [[ -z "$(git status --porcelain --untracked-files=all)" ]] ||
+    fail "Commit and push your changes, and commit or stash untracked files, before merging."
+}
+read_pr() {
+  local details
+  details="$(gh pr view "$pr_number" --repo "$repository" \
+    --json state,isDraft,isCrossRepository,headRefOid,baseRefOid \
+    --jq '[.state, (.isDraft | tostring), (.isCrossRepository | tostring), .headRefOid, .baseRefOid] | @tsv')" ||
+    fail "Could not read PR #$pr_number."
+  IFS=$'\t' read -r pr_state pr_draft pr_cross pr_head pr_base <<< "$details"
+  [[ "$pr_state" == "OPEN" && "$pr_draft" == "false" ]] || fail "PR must be open and ready for review."
+  [[ "$pr_cross" == "false" ]] || fail "Check fork PRs in an isolated environment before merging."
+  [[ "$pr_head" =~ ^[[:xdigit:]]{40,64}$ && "$pr_base" =~ ^[[:xdigit:]]{40,64}$ ]] ||
+    fail "GitHub did not return valid PR commit IDs."
+}
+
+require_clean
+checked_head="$(git rev-parse HEAD)"
+read_pr
+[[ "$checked_head" == "$pr_head" ]] ||
+  fail "Local HEAD differs from the PR. Check out its branch and sync it, then retry."
+checked_base="$pr_base"
+git merge-base --is-ancestor "$checked_base" "$checked_head" ||
+  fail "Update the PR branch with its latest base branch, commit and push, then retry."
+
+printf 'Running local CI for %s PR #%s at %s\n' "$repository" "$pr_number" "$checked_head"
+if ! bin/ci; then
+  fail "Local CI failed; the PR was not merged."
+fi
+
+require_clean
+[[ "$(git rev-parse HEAD)" == "$checked_head" ]] || fail "Local HEAD changed during CI; run again."
+read_pr
+[[ "$pr_head" == "$checked_head" && "$pr_base" == "$checked_base" ]] ||
+  fail "The PR head or base changed during CI; sync the branch and run again."
+
+printf 'Local CI passed. Requesting merge of the checked commit.\n'
+gh pr merge "$pr_number" --repo "$repository" "$strategy" --match-head-commit "$checked_head"
