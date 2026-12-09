@@ -1,9 +1,10 @@
 module ContractDocument
   # Generates AI-drafted NatSpec for functions whose real source-derived
-  # NatSpec is missing or empty. Uses Claude Haiku — cheap, sub-second per call.
+  # NatSpec is missing or empty. Uses gpt-5.4-mini (gpt-5-mini was retired
+  # on 2026-12-11).
   # Results cached 30 days per (abi_hash + prompt_version + function signature).
   class AiEnricher
-    MODEL = "gpt-5-mini"
+    MODEL = "gpt-5.4-mini"
     PROMPT_VERSION = "v1"
     MAX_FUNCTIONS_PER_CONTRACT = 30
     CACHE_TTL = 30.days
