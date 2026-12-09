@@ -531,7 +531,15 @@ MCP tools 只是**协议翻译层**，真正的业务逻辑在 Service Objects �
   - `app/services/protocol_adapters/*`（协议适配器）
   - `app/services/contract_document/*`（主编排和 AI 富化）
 - **至少一个端到端测试**：拉取 Uniswap V3 USDC/WETH 0.05% 池的真实文档（用 VCR 录制 HTTP 响应）
-- CI 在 GitHub Actions 里跑，合并前必须绿
+- **CI 在本机跑**：GitHub 托管的 CI 已停用，完整本地检查是 `bin/ci`（风格、gem/JS 漏洞审计、Brakeman、测试），合并前必须通过。详见 `docs/local-ci.md`。
+
+### 合并 PR（本地 CI 后合并）
+
+- 用户授权合并的每个 PR 都用 `bin/merge-pr <PR_NUMBER>`，可选 `--merge`（默认）/ `--squash` / `--rebase`。它先在 PR head 上跑 `bin/ci`，通过后只请求合并这个已验证的 commit。
+- 不要直接调用 `gh pr merge`，不要开 auto-merge，不要绕过失败的检查。
+- 运行前：先 commit 并 push 要合并的改动（commit 仍需按下方约定等我明确说 "commit"），check out PR 分支并同步到它当前的 base，工作区保持干净（包括 untracked 文件）。
+- CI 失败时在授权范围内修，修不了就报告卡点；不要为了合并而放宽检查或忽略 advisory。
+- GitHub 网页上的合并按钮不经过这个本地脚本。本规则不授权任何未被要求的合并。
 
 ---
 
