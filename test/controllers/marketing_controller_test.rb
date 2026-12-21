@@ -322,7 +322,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     get "/robots.txt"
 
     assert_response :success
-    assert_match "Sitemap: https://smarts.md/sitemap.xml", response.body
+    assert_match %r{^Sitemap: https://smarts\.md/sitemap\.xml$}, response.body
   end
 
   test "home redirects q= input with chain/address pattern to the canonical contract URL" do
