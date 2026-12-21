@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Reads one 1Password secret reference for Kamal (.kamal/secrets).
+# If the deploy service-account token exists, it is used, so no desktop-app
+# approval prompt appears; otherwise op falls back to the signed-in app.
+set -euo pipefail
+token_file="${OP_SERVICE_ACCOUNT_TOKEN_FILE:-$HOME/.config/op/smarts-deploy.token}"
+if [[ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" && -r "$token_file" ]]; then
+  OP_SERVICE_ACCOUNT_TOKEN="$(<"$token_file")"
+  export OP_SERVICE_ACCOUNT_TOKEN
+fi
+exec op read "$1"
