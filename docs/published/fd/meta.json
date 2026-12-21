@@ -1,0 +1,14 @@
+{
+  "category": "risk",
+  "subcategory": "admin-controls",
+  "title": {
+    "zh-CN": "FREEDOM 合约深度研究：代码权限低风险，持仓集中高风险",
+    "zh-TW": "FREEDOM 合約深度研究：程式碼權限低風險，持倉集中高風險",
+    "en": "FREEDOM Deep Dive: Low Contract-Control Risk, High Holder-Concentration Risk"
+  },
+  "summary": {
+    "zh-CN": "基于 Smarts、BscScan 与 BNB Chain RPC 读取，复核 FREEDOM 的合约权限、owner 状态、Pancake 池储备、前十大持仓和核心市场结构风险。",
+    "zh-TW": "基於 Smarts、BscScan 與 BNB Chain RPC 讀取，複核 FREEDOM 的合約權限、owner 狀態、Pancake 池儲備、前十大持倉與核心市場結構風險。",
+    "en": "A review of FREEDOM using Smarts, BscScan, and BNB Chain RPC reads, covering contract permissions, owner state, Pancake reserves, top holders, and the core market-structure risks."
+  }
+}

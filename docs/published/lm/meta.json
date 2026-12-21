@@ -1,0 +1,14 @@
+{
+  "category": "markets",
+  "subcategory": "prediction-markets",
+  "title": {
+    "en": "Reading the LMTS Contract: A Minimal Fixed-Supply ERC-20 on Base",
+    "zh-CN": "读懂 LMTS 合约：一个极简固定供应 ERC-20",
+    "zh-TW": "讀懂 LMTS 合約：一個極簡固定供應 ERC-20"
+  },
+  "summary": {
+    "en": "A source-grounded analysis of the Limitless Official Token contract on Base: fixed one-billion supply, constructor-only minting, ERC-20 Permit support, no owner, no pause, no blacklist, no upgrade path, and what risks must be monitored outside the token code.",
+    "zh-CN": "基于 verified source 和链上实时读取，拆解 Base 上的 Limitless Official Token：10 亿枚固定供应、仅构造函数铸币、支持 ERC-20 Permit、无 owner、无暂停、无黑名单、无升级入口，以及代币代码之外仍需监控的风险面。",
+    "zh-TW": "基於 verified source 和鏈上即時讀取，拆解 Base 上的 Limitless Official Token：10 億枚固定供應、僅建構函式鑄幣、支援 ERC-20 Permit、無 owner、無暫停、無黑名單、無升級入口，以及代幣程式碼之外仍需監控的風險面。"
+  }
+}
