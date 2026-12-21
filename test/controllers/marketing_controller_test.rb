@@ -325,6 +325,14 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{^Sitemap: https://smarts\.md/sitemap\.xml$}, response.body
   end
 
+  test "IndexNow key file is served at the site root" do
+    key = "76c5b9a298707d207cb8f424f42b2aff"
+    get "/#{key}.txt"
+
+    assert_response :success
+    assert_equal key, response.body.strip
+  end
+
   test "home redirects q= input with chain/address pattern to the canonical contract URL" do
     get root_path, params: { q: "eth/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48" }
     assert_redirected_to "/usdc-eth"
