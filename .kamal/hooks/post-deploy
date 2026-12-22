@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# after a deploy, tell IndexNow which pages are new or changed (bin/indexnow); a failure here never fails the deploy.
+# The output also goes to log/indexnow.log, so a run can be checked afterwards.
+{ date; bin/indexnow 2>&1 || echo "indexnow failed (the deploy itself is fine); run bin/indexnow again later"; } | tee -a log/indexnow.log
+exit 0

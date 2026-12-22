@@ -78,3 +78,7 @@ accessories:
         - POSTGRES_PASSWORD
     volumes:
       - /home/deploy/smarts_postgres_data:/var/lib/postgresql/data
+
+# show what the post-deploy hook (IndexNow, bin/indexnow) printed
+hooks_output:
+  post-deploy: :verbose
