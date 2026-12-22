@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# Tells IndexNow (Bing, Yandex, Naver, Seznam ... share submissions) which pages are new or changed, so they crawl them
+# now instead of waiting for the sitemap. Reads the live sitemap, compares each <loc> and <lastmod> with what was sent
+# last time (tmp/indexnow.json on this machine; if it is gone, everything is sent again, which is harmless), and
+# submits the difference. Run by .kamal/hooks/post-deploy after every deploy; `bin/indexnow --dry-run` only lists.
+# The key is public by design: IndexNow checks that https://<host>/<key>.txt holds it (public/<key>.txt).
+require "json"
+require "net/http"
+require "uri"
+
+HOST = ENV.fetch("INDEXNOW_HOST", "smarts.md")
+KEY = Dir[File.expand_path("../public/*.txt", __dir__)].map { File.read(_1).strip }.find { _1.match?(/\A\h{32}\z/) } or abort "indexnow: no key file in public/"
+STATE = File.expand_path("../tmp/indexnow.json", __dir__)
+dry = ARGV.include?("--dry-run")
+
+xml = Net::HTTP.get_response(URI("https://#{HOST}/sitemap.xml"))
+abort "indexnow: sitemap #{xml.code}" unless xml.is_a?(Net::HTTPSuccess)
+now = xml.body.scan(%r{<url>(.*?)</url>}m).flatten.to_h { [ _1[%r{<loc>\s*([^<]+?)\s*</loc>}, 1], _1[%r{<lastmod>\s*([^<]+?)\s*</lastmod>}, 1].to_s ] }
+sent = File.exist?(STATE) ? JSON.parse(File.read(STATE)) : {}
+changed = now.reject { |loc, mod| sent.key?(loc) && sent[loc] == mod }.keys
+
+if changed.empty?
+  puts "indexnow: nothing new (#{now.size} URLs in the sitemap)"
+  exit
+end
+puts "indexnow: #{changed.size} of #{now.size} URLs new or changed"
+if dry
+  puts changed.first(20), ("..." if changed.size > 20)
+  exit
+end
+
+changed.each_slice(10_000) do |urls|
+  res = Net::HTTP.post(URI("https://api.indexnow.org/indexnow"), JSON.generate(host: HOST, key: KEY, urlList: urls),
+                       "Content-Type" => "application/json; charset=utf-8")
+  abort "indexnow: #{res.code} #{res.body}" unless %w[200 202].include?(res.code)
+  puts "indexnow: submitted #{urls.size} (#{res.code})"
+end
+File.write(STATE, JSON.generate(now))
