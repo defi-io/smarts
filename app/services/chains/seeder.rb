@@ -41,28 +41,32 @@ module Chains
       CHAIN_SEEDS
     end
 
+    # Runs on every boot, so an unchanged row must not be written: its updated_at
+    # is the sitemap's lastmod. Hence each contract gets its final slug here
+    # (CONTRACT_SLUG_SEEDS wins, last row first), not one slug and then another.
     def seed_contracts
       load(CONTRACT_SEED_PATH)
+      final_slugs = CONTRACT_SLUG_SEEDS.to_h { |attrs| [ [ attrs.fetch(:chain_slug), attrs.fetch(:address).downcase ], attrs.fetch(:slug) ] }
       CHAIN_CONTRACT_SEEDS.each do |attrs|
         chain = Chain.find_by!(slug: attrs.fetch(:chain_slug))
         contract = Contract.find_or_initialize_by(chain: chain, address: attrs.fetch(:address).downcase)
         contract.update!(
           catalog_name: attrs.fetch(:name),
-          catalog_slug: attrs[:slug],
+          catalog_slug: final_slugs.fetch([ chain.slug, contract.address ], attrs[:slug]),
           catalog_kind: attrs.fetch(:kind),
           catalog_notes: attrs[:notes],
           catalog_order: attrs.fetch(:display_order)
         )
       end
-      seed_contract_slugs
+      seed_contract_slugs(final_slugs)
       prune_removed_catalog_entries
     end
 
-    def seed_contract_slugs
-      CONTRACT_SLUG_SEEDS.each do |attrs|
-        chain = Chain.find_by!(slug: attrs.fetch(:chain_slug))
-        contract = Contract.find_or_initialize_by(chain: chain, address: attrs.fetch(:address).downcase)
-        contract.catalog_slug = attrs.fetch(:slug)
+    def seed_contract_slugs(final_slugs)
+      final_slugs.each do |(chain_slug, address), slug|
+        chain = Chain.find_by!(slug: chain_slug)
+        contract = Contract.find_or_initialize_by(chain: chain, address: address)
+        contract.catalog_slug = slug
         contract.save!
       end
     end

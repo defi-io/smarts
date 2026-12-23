@@ -22,6 +22,16 @@ class Chains::SeederTest < ActiveSupport::TestCase
     end
   end
 
+  test "a second run writes nothing, so sitemap lastmods stay put across deploys" do
+    Chains::Seeder.call
+    before = [ Chain, Contract ].map { |model| model.order(:id).pluck(:id, :updated_at) }
+
+    travel 1.day do
+      Chains::Seeder.call
+      assert_equal before, [ Chain, Contract ].map { |model| model.order(:id).pluck(:id, :updated_at) }
+    end
+  end
+
   test "registers curated chain contracts from db/seeds/chain_contracts.rb" do
     Chains::Seeder.call
 

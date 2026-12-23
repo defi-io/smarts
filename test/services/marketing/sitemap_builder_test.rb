@@ -25,4 +25,16 @@ class Marketing::SitemapBuilderTest < ActiveSupport::TestCase
     assert_includes urls, "https://smarts.md/chains"
     assert_includes urls, "https://smarts.md/chains/eth"
   end
+
+  test "every entry has a lastmod taken from its own row" do
+    Chains::Seeder.call
+    contract = Contract.find_by!(catalog_slug: "usdc-eth")
+    contract.update_columns(updated_at: Time.utc(2030, 1, 2))
+
+    entries = Marketing::SitemapBuilder.call.entries
+    assert_empty entries.reject { |entry| entry[:lastmod] }
+    lastmods = entries.to_h { |entry| [ entry[:loc], entry[:lastmod] ] }
+    %w[/usdc-eth /chains/eth /chains].each { |path| assert_equal Time.utc(2030, 1, 2), lastmods["https://smarts.md#{path}"], path }
+    assert_operator lastmods["https://smarts.md/chains/base"], :<, Time.utc(2030, 1, 1)
+  end
 end
