@@ -85,7 +85,7 @@ Could not build admin risk profile: <%= @admin_risk.error %>
 <% if @admin_risk.controls.any? %>
 - **Current controls:**
 <% @admin_risk.controls.each do |control| %>
-  - <%= control[:label] %>: `<%= admin_risk_value(control) %>`
+  - <%= control[:label] %>: `<%= admin_risk_value(control) %>`<% if (holder = control_holder_label(control[:holder])) %> (<%= holder %>)<% end %>
 <% end %>
 <% end %>
 <% if @admin_risk.warnings.any? %>

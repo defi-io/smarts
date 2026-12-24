@@ -536,4 +536,14 @@ class ContractsHelperTest < ActionView::TestCase
     assert_equal %w[name totalSupply], state.map { |fn| fn["name"] }
     assert_equal %w[DOMAIN_SEPARATOR MINTER], constants.map { |fn| fn["name"] }
   end
+
+  test "control_holder_label describes each kind of holder" do
+    assert_nil control_holder_label(nil)
+    assert_equal "Wallet (EOA)", control_holder_label({ kind: "wallet" })
+    assert_equal "6 of 10 multisig", control_holder_label({ kind: "multisig", threshold: 6, owner_count: 10 })
+    assert_equal "Timelock, 48h delay", control_holder_label({ kind: "timelock", delay_seconds: 172_800 })
+    assert_equal "Timelock, 1.5h delay", control_holder_label({ kind: "timelock", delay_seconds: 5400 })
+    assert_equal "Contract", control_holder_label({ kind: "contract" })
+    assert_equal "Contract, owned by 0xaaaa…aaaa", control_holder_label({ kind: "contract", owner: "0x#{'a' * 40}" })
+  end
 end

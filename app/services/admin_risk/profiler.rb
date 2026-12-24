@@ -9,7 +9,7 @@ module AdminRisk
   # a subjective risk score.
   class Profiler
     CACHE_TTL = 60.seconds
-    CACHE_VERSION = "v1"
+    CACHE_VERSION = "v2"
 
     Result = Struct.new(:contract, :chain, :summary, :risk_flags, :controls,
                         :evidence, :warnings,
@@ -86,6 +86,8 @@ module AdminRisk
     def build_profile
       flags, evidence = detect_capabilities
       controls, block_number = read_controls
+      add_proxy_admin(controls)
+      add_holders(controls)
 
       Result.new(
         contract: @contract.address,
@@ -162,6 +164,24 @@ module AdminRisk
     rescue StandardError => e
       Rails.logger.warn("[AdminRisk::Profiler] control read failed: #{e.class}: #{e.message}")
       [ controls, nil ]
+    end
+
+    # The proxy admin can replace the whole contract but appears in no ABI, so it
+    # is read from storage.
+    def add_proxy_admin(controls)
+      return if @contract.implementation_address.blank?
+
+      admin = ChainReader::ControlHolders.proxy_admin(chain: @chain, address: @contract.address)
+      return unless admin
+
+      at = controls.index { |c| c[:key] == "implementation" }.to_i + 1
+      controls.insert(at, { key: "proxy_admin", label: "Proxy admin", type: "address", value: admin, source: "proxy" })
+    end
+
+    def add_holders(controls)
+      held = controls.select { |c| c[:type] == "address" && c[:key] != "implementation" }
+      holders = ChainReader::ControlHolders.call(chain: @chain, addresses: held.map { |c| c[:value] })
+      held.each { |c| c[:holder] = holders[c[:value].to_s.downcase] if holders[c[:value].to_s.downcase] }
     end
 
     def control_function_for(spec)

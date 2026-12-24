@@ -49,6 +49,9 @@
                 <% addr = admin_risk_value(control) %>
                 <% is_zero = addr == "0x0000000000000000000000000000000000000000" %>
                 <span><%= addr %></span>
+                <% if (holder = control_holder_label(control[:holder])) %>
+                  <span class="badge badge-sm font-sans <%= control[:holder][:kind] == "wallet" ? "badge-soft badge-warning" : "badge-soft" %>"><%= holder %></span>
+                <% end %>
                 <% ens = (!is_zero && @chain.slug == "eth") ? ChainReader::EnsResolver.call(chain: @chain, address: addr) : nil %>
                 <% if ens %>
                   <span class="badge badge-outline badge-xs"><%= ens %></span>

@@ -39,7 +39,7 @@ class Chain < ApplicationRecord
     "arbitrum"  => "ETH",
     "optimism"  => "ETH",
     "bnb"       => "BNB",
-    "polygon"   => "MATIC",
+    "polygon"   => "POL",
     "robinhood" => "ETH",
     # Arc is the one chain here whose gas token is not a volatile L1 coin:
     # fees are paid in native USDC. See the seed note on its 18/6 decimals.

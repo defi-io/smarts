@@ -77,6 +77,12 @@ en:
       error: "Could not load recent activity:"
       empty: "No recent events found in the current block window."
     admin_risk:
+      holder:
+        wallet: "Wallet (EOA)"
+        multisig: "%{threshold} of %{count} multisig"
+        timelock: "Timelock, %{hours}h delay"
+        contract: "Contract"
+        owned_contract: "Contract, owned by %{owner}"
       section_label: "Admin & Risk"
       heading: "Who can change the rules?"
       polymarket_governance_title: "Polymarket contract governance"

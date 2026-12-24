@@ -321,6 +321,7 @@ smarts/
 │   │   │   ├── multicall3_client.rb         # 批量 eth_call
 │   │   │   ├── view_caller.rb               # 单函数 eth_call
 │   │   │   ├── event_decoder.rb             # 事件日志解码
+│   │   │   ├── control_holders.rb           # 权限地址是谁：钱包 / 多签 n-of-m / 时间锁延迟 / 合约；并读 proxy admin 存储槽
 │   │   │   ├── proxy_resolver.rb            # EIP-1967 / 透明代理识别
 │   │   │   └── uniswap_v3_quoter.rb         # Factory.getPool 找池 + QuoterV2 报价 / 价格冲击（eth/base/arbitrum/optimism/polygon/bnb）
 │   │   │

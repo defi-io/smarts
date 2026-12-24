@@ -62,7 +62,7 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
   # Robinhood Chain still uses Blockscout for source/ABI while Etherscan's
   # new index has incomplete proxy coverage. Assert dispatch end-to-end.
   test "show fetches an unindexed contract through Blockscout on a Blockscout chain" do
-    address = "0x0bd7d308f8e1639fab988df18a8011f41eacad73"
+    address = "0x0bd7d308f8e1639fab988df18a8011f41eacad74"
     blockscout = stub_request(:get, /robinhoodchain\.blockscout\.com.*getsourcecode/).to_return(
       status: 200,
       body: { "status" => "1", "message" => "OK", "result" => [ {
