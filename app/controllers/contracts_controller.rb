@@ -4,7 +4,7 @@ class ContractsController < ApplicationController
 
   def show
     chain_slug, address = resolve_chain_and_address
-    @chain = Chain.find_by!(slug: chain_slug)
+    @chain = Chain.supported.find_by!(slug: chain_slug)
 
     # Hex URL that has a slug → 301 to the canonical slug form. Format is
     # preserved so `/eth/0xa0b8….md` redirects to `/usdc-eth.md`, not the
@@ -21,8 +21,8 @@ class ContractsController < ApplicationController
     find_or_fetch_contract(address)
     @canonical_slug = canonical_slug_for_request(chain_slug, address)
     @classification = classify(@contract)
-    @protocol_adapter = resolve_protocol_adapter(@contract) if @chain.full?
-    @admin_risk = load_admin_risk_profile(@contract) if @chain.full?
+    @protocol_adapter = resolve_protocol_adapter(@contract)
+    @admin_risk = load_admin_risk_profile(@contract)
 
     respond_to do |format|
       format.html do
@@ -32,7 +32,7 @@ class ContractsController < ApplicationController
         # without it brand names regress to the Solidity class ("FiatTokenV2_2").
         # Values are cached 60s in Solid Cache, so origin hits (rare under the
         # 1d shell CDN cache) usually skip the Multicall3.
-        @live_snapshot = @chain.full? ? load_live_values(@contract) : empty_live_snapshot
+        @live_snapshot = load_live_values(@contract)
         @live_values = @live_snapshot
         enqueue_ai_enrichment_if_needed(@contract)
         expires_in 1.day, public: true
@@ -40,14 +40,9 @@ class ContractsController < ApplicationController
       end
       format.md do
         # Markdown distillation needs full data inline.
-        if @chain.full?
-          @live_snapshot = load_live_values(@contract)
-          @live_values = @live_snapshot
-          @activity = load_recent_events(@contract)
-        else
-          @live_snapshot = empty_live_snapshot
-          @live_values = @live_snapshot
-        end
+        @live_snapshot = load_live_values(@contract)
+        @live_values = @live_snapshot
+        @activity = load_recent_events(@contract)
       end
     end
   rescue ExplorerClient::NotVerifiedError
@@ -71,7 +66,6 @@ class ContractsController < ApplicationController
 
   def live
     load_island_contract
-    return render_docs_only_island if @chain.docs_only?
 
     @protocol_adapter = resolve_protocol_adapter(@contract)
     @live_snapshot = load_live_values(@contract)
@@ -85,7 +79,6 @@ class ContractsController < ApplicationController
 
   def activity
     load_island_contract
-    return render_docs_only_island if @chain.docs_only?
 
     @activity = load_recent_events(@contract)
     @classification = classify(@contract)
@@ -108,7 +101,7 @@ class ContractsController < ApplicationController
 
   def load_island_contract
     chain_slug, address = resolve_chain_and_address
-    @chain = Chain.find_by!(slug: chain_slug)
+    @chain = Chain.supported.find_by!(slug: chain_slug)
     @canonical_slug = canonical_slug_for_request(chain_slug, address)
     find_or_fetch_contract(address)
   end
@@ -266,24 +259,6 @@ class ContractsController < ApplicationController
       <turbo-frame id="contract_#{action_name}">
         <div class="alert alert-warning">
           #{ERB::Util.h(t('contracts.not_verified.generic_heading'))}
-        </div>
-      </turbo-frame>
-    HTML
-  end
-
-  # Renders a friendly notice in a Turbo Frame for docs_only chains. Used by
-  # live/activity island actions so they fail fast instead of
-  # spinning up RPC calls that aren't configured for the chain.
-  def render_docs_only_island
-    frame_id =
-      case action_name
-      when "live"       then "contract_live"
-      when "activity"   then "contract_activity"
-      end
-    render plain: <<~HTML, content_type: "text/html"
-      <turbo-frame id="#{frame_id}">
-        <div class="alert alert-info">
-          #{ERB::Util.h(t('contracts.show.docs_only_notice', chain: @chain.name))}
         </div>
       </turbo-frame>
     HTML

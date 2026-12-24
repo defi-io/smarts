@@ -71,9 +71,6 @@ class MarketingController < ApplicationController
     { name: "get_uniswap_v3_pool",  blurb: "Live pool state: token pair, fee, both-direction price, liquidity, tick, TVL." },
     { name: "get_yield_pools",      blurb: "DefiLlama yield pools on supported chains, filtered by project / chain / token, with base and reward APY." },
     { name: "inspect_address",      blurb: "Classifies any address as EOA / contract / EIP-7702 wallet, plus balance, nonce, and reverse ENS." },
-    { name: "list_article_drafts",  blurb: "Authenticated publishing workflow: list multilingual article drafts under docs/drafts." },
-    { name: "publish_article",      blurb: "Authenticated publishing workflow: validate and publish a multilingual draft into article pages." },
-    { name: "validate_article_draft", blurb: "Authenticated publishing workflow: validate one multilingual article draft without saving." },
     { name: "quote_uniswap_v3_swap", blurb: "Uniswap V3 swap quote per fee tier: amount out, execution vs spot price, price impact, gas estimate." },
     { name: "read_contract_state",  blurb: "Read any view/pure function by name, with positional args. Returns decoded output." }
   ].freeze

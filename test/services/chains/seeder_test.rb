@@ -11,8 +11,6 @@ class Chains::SeederTest < ActiveSupport::TestCase
       chain = Chain.find_by!(slug: attrs[:slug])
       assert_equal attrs[:name],     chain.name
       assert_equal attrs[:chain_id], chain.chain_id
-      assert_equal attrs[:tier],     chain.tier
-      assert_equal attrs.fetch(:network_kind, "mainnet"), chain.network_kind
       assert_equal Chain::DISPLAY_ORDER.index(attrs[:slug]), chain.display_order
       assert_equal attrs.fetch(:summary, ""), chain[:summary]
       assert_seeded_value attrs, chain, :docs_url

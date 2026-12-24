@@ -50,47 +50,13 @@ class ChainTest < ActiveSupport::TestCase
     assert_equal "https://api.basescan.org/api", chain.etherscan_url
   end
 
-  test "tier defaults to full" do
-    assert_equal "full", Chain.new.tier
-    assert chains(:ethereum).full?
-    assert_not chains(:ethereum).docs_only?
-  end
+  test "retired chains keep their row but are not supported" do
+    linea = Chain.create!(name: "Linea", slug: "linea", chain_id: 59144, explorer_api_url: "https://api.etherscan.io/v2/api")
 
-  test "network_kind defaults to mainnet" do
-    assert_equal "mainnet", Chain.new.network_kind
-    assert chains(:ethereum).mainnet?
-    assert_not chains(:ethereum).testnet?
-  end
-
-  test "network_kind scopes return matching chains" do
-    assert_includes Chain.mainnet, chains(:ethereum)
-    assert_empty Chain.testnet
-
-    testnet_chain = Chain.create!(
-      name: "Sepolia",
-      slug: "sepolia",
-      chain_id: 11,
-      explorer_api_url: "https://api.etherscan.io/v2/api",
-      network_kind: "testnet"
-    )
-
-    assert_includes Chain.testnet, testnet_chain
-    assert testnet_chain.testnet?
-    assert_not testnet_chain.mainnet?
-  end
-
-  test "tier scopes return matching chains" do
-    assert_includes Chain.full, chains(:ethereum)
-    assert_empty Chain.docs_only
-
-    docs_chain = Chain.create!(
-      name: "Linea", slug: "linea", chain_id: 59144,
-      explorer_api_url: "https://api.etherscan.io/v2/api",
-      tier: "docs_only"
-    )
-    assert_includes Chain.docs_only, docs_chain
-    assert docs_chain.docs_only?
-    assert_not docs_chain.full?
+    refute_includes Chain.supported, linea
+    refute_includes Chain.labels.keys, "linea"
+    assert_raises(KeyError) { Chains::Catalog.fetch("linea") }
+    assert_empty Chain::DISPLAY_ORDER & Chain::RETIRED_SLUGS
   end
 
   test "explorer_client returns EtherscanClient for Etherscan-indexed chains" do
@@ -112,15 +78,6 @@ class ChainTest < ActiveSupport::TestCase
   # display must not fall back to the "ETH" default.
   test "native_symbol is USDC on Arc" do
     assert_equal "USDC", chains(:arc).native_symbol
-  end
-
-  # testnet.arcscan.app is a hosted Blockscout behind a vanity domain — the
-  # host never says "blockscout", so this would otherwise fall through to
-  # EtherscanClient and query a chain Etherscan does not index.
-  test "explorer_client returns BlockscoutClient for the Arc testnet vanity host" do
-    chain = Chain.new(slug: "arc-testnet", chain_id: 5_042_002, explorer_api_url: "https://testnet.arcscan.app/api")
-
-    assert_instance_of BlockscoutClient, chain.explorer_client
   end
 
   test "every seeded chain resolves to an explorer client" do

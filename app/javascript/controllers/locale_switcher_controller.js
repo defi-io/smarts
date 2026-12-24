@@ -8,8 +8,7 @@ export default class extends Controller {
   // less smooth. Keep this in sync when adding new chains.
   static supportedChains = [
     "eth", "base", "bnb", "arbitrum", "optimism", "polygon",
-    "linea", "unichain", "berachain", "blast", "sonic", "mantle",
-    "gnosis", "celo", "fraxtal", "taiko", "world", "abstract"
+    "robinhood", "arc"
   ];
 
   connect() {

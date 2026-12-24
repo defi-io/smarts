@@ -6,7 +6,7 @@ class InspectAddressTool < ApplicationTool
 
   input_schema(
     properties: {
-      chain:   { type: "string", description: "Chain slug. Tier 1 (live data) only: eth, base, arbitrum, optimism, bnb, polygon, robinhood, arc. Tier 2 (docs-only) chains return an error." },
+      chain:   { type: "string", description: "Chain slug. eth, base, arbitrum, optimism, bnb, polygon, robinhood, arc." },
       address: { type: "string", description: "Any 0x-prefixed EVM address (contract or EOA)." }
     },
     required: [ "chain", "address" ]
@@ -14,11 +14,9 @@ class InspectAddressTool < ApplicationTool
 
   class << self
     def payload(chain:, address:)
-      chain_record = Chain.find_by(slug: chain)
+      chain_record = Chain.supported.find_by(slug: chain)
       return { error: "unknown chain: #{chain}" } unless chain_record
 
-      tier_error = check_full_tier(chain_record)
-      return tier_error if tier_error
 
       result = ChainReader::AddressInspector.call(chain: chain_record, address: address)
 

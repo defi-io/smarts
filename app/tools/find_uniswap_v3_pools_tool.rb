@@ -15,7 +15,7 @@ class FindUniswapV3PoolsTool < ApplicationTool
 
   class << self
     def payload(chain:, token_a:, token_b:)
-      chain_record = Chain.find_by(slug: chain)
+      chain_record = Chain.supported.find_by(slug: chain)
       return { error: "unknown chain: #{chain}" } unless chain_record
       return { error: "Uniswap V3 is not deployed on #{chain}; supported: #{ChainReader::UniswapV3Quoter::DEPLOYMENTS.keys.join(', ')}" } unless ChainReader::UniswapV3Quoter.supported?(chain_record)
 
