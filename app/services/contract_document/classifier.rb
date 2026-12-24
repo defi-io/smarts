@@ -3,7 +3,8 @@ module ContractDocument
   # specific match, or nil. Uses selector-subset matching: a template matches
   # when every required_selector is present in the contract's ABI.
   #
-  # Templates never change at runtime, and bytecode never changes post-deploy,
+  # Templates only change with a deploy (bump the key's version then), and
+  # bytecode never changes post-deploy,
   # so we cache the classification for 30 days in Solid Cache.
   class Classifier
     CACHE_TTL = 30.days
@@ -43,7 +44,7 @@ module ContractDocument
     end
 
     def cache_key
-      "classifier:#{@contract.chain.slug}:#{@contract.address}"
+      "classifier:v2:#{@contract.chain.slug}:#{@contract.address}"
     end
   end
 end

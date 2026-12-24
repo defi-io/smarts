@@ -69,6 +69,7 @@ class MarketingController < ApplicationController
     { name: "get_recent_events",    blurb: "Most recent events emitted by a contract, decoded against its ABI. Filter by event name; unknown topics return raw." },
     { name: "get_stablecoin_supply", blurb: "DefiLlama stablecoin supply: circulating, 1d/7d change, peg, price, per-chain breakdown." },
     { name: "get_uniswap_v3_pool",  blurb: "Live pool state: token pair, fee, both-direction price, liquidity, tick, TVL." },
+    { name: "get_vault",            blurb: "ERC-4626 vault: underlying asset, total assets, share price, TVL, and the markets a Morpho vault lends to." },
     { name: "get_yield_pools",      blurb: "DefiLlama yield pools on supported chains, filtered by project / chain / token, with base and reward APY." },
     { name: "inspect_address",      blurb: "Classifies any address as EOA / contract / EIP-7702 wallet, plus balance, nonce, and reverse ENS." },
     { name: "quote_uniswap_v3_swap", blurb: "Uniswap V3 swap quote per fee tier: amount out, execution vs spot price, price impact, gas estimate." },
@@ -179,7 +180,7 @@ class MarketingController < ApplicationController
       name_for_human: "Smarts — Smart Contract Docs",
       name_for_model: "smarts",
       description_for_human: "Live docs for every verified smart contract. Query on-chain state, token info, and admin risk across Ethereum, Base, Arbitrum, Optimism, BNB, Polygon, Robinhood Chain, and Arc.",
-      description_for_model: "Use the Smarts API to read live on-chain state for verified smart contracts on EVM chains (Ethereum, Base, Arbitrum, Optimism, BNB, Polygon, Robinhood Chain, Arc). You can look up ERC-20 token metadata and prices, Uniswap V3 pool state, pool discovery and swap quotes, Aave V3 lending markets, DefiLlama stablecoin supply, protocol TVL and yield pools, admin risk profiles, Polymarket markets, contract source code, and call any view function. Use curated slugs (e.g. 'usdc-eth', 'uni-eth') or chain+address pairs.",
+      description_for_model: "Use the Smarts API to read live on-chain state for verified smart contracts on EVM chains (Ethereum, Base, Arbitrum, Optimism, BNB, Polygon, Robinhood Chain, Arc). You can look up ERC-20 token metadata and prices, Uniswap V3 pool state, pool discovery and swap quotes, Aave V3 lending markets, ERC-4626 vaults, DefiLlama stablecoin supply, protocol TVL and yield pools, admin risk profiles, Polymarket markets, contract source code, and call any view function. Use curated slugs (e.g. 'usdc-eth', 'uni-eth') or chain+address pairs.",
       auth: { type: "none" },
       api: {
         type: "openapi",

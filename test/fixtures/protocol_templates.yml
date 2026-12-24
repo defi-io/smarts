@@ -1,3 +1,11 @@
+erc4626:
+  protocol_key: erc4626
+  display_name: ERC-4626 Vault
+  description: "Tokenized vault: shares represent a claim on one underlying asset."
+  match_type: required_selectors
+  priority: 50
+  required_selectors: <%= [ "0x38d52e0f", "0x01e1d114", "0x07a2d13a", "0x6e553f65", "0xba087652", "0x18160ddd", "0x70a08231", "0xa9059cbb" ].to_json %>
+
 erc20:
   protocol_key: erc20
   display_name: ERC-20 Token

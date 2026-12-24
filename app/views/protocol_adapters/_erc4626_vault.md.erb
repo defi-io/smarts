@@ -1,0 +1,23 @@
+<% data = adapter.panel_data %>
+## Vault state (ERC-4626)
+
+<% if data[:error] %>
+_Could not read vault state: <%= data[:error] %>_
+<% else %>
+<% if data[:block_number] %>
+_Read at chain block #<%= data[:block_number] %>._
+
+<% end %>
+- **Shares:** <%= data[:symbol] %> (<%= data[:name] %>)
+- **Underlying asset:** <%= data[:asset][:symbol] %> `<%= data[:asset][:address] %>`
+- **Total assets:** <%= number_with_delimiter(data[:total_assets].round(2)) %> <%= data[:asset][:symbol] %> (<%= compact_usd(data[:tvl_usd]) %>)
+<% if data[:share_price] %>
+- **Share price:** 1 <%= data[:symbol] %> = <%= number_with_precision(data[:share_price], precision: 6) %> <%= data[:asset][:symbol] %>
+<% end %>
+<% if data.dig(:morpho, :timelock_seconds) %>
+- **Timelock on changes:** <%= number_with_precision(data[:morpho][:timelock_seconds] / 3600.0, precision: 1, strip_insignificant_zeros: true) %>h
+<% end %>
+<% Array(data.dig(:morpho, :markets)).each do |market| %>
+- **Lent against <%= market[:idle] ? "nothing (idle)" : market[:collateral_symbol] || market[:collateral] %>:** <%= number_with_delimiter(market[:supplied].round) %> (<%= rate_pct(market[:share]) %> of the vault)
+<% end %>
+<% end %>

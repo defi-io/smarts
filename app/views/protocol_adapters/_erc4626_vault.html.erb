@@ -1,0 +1,50 @@
+<% data = adapter.panel_data %>
+<% if data[:error] %>
+  <div class="alert alert-warning mb-6"><%= t('adapters.vault.error') %> <%= data[:error] %></div>
+<% else %>
+  <% asset = data[:asset] %>
+  <section class="card mb-6 border border-base-300 bg-base-100">
+    <div class="card-body">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <h2 class="text-2xl font-semibold"><%= data[:symbol] %> <span class="ml-2 text-base font-normal text-base-content/70"><%= data[:name] %></span></h2>
+        <%= panel_freshness_tag(data) %>
+      </div>
+
+      <dl class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <% [
+          [ t('adapters.vault.total_assets'), "#{number_with_delimiter(data[:total_assets].round)} #{asset[:symbol]}" ],
+          [ t('adapters.vault.tvl'), compact_usd(data[:tvl_usd]) ],
+          [ t('adapters.vault.share_price', share: data[:symbol]), data[:share_price] ? "#{number_with_precision(data[:share_price], precision: 6)} #{asset[:symbol]}" : "—" ],
+          ([ t('adapters.vault.fee'), rate_pct(data[:morpho][:fee]) ] if data[:morpho]),
+          ([ t('adapters.vault.timelock'), t('adapters.vault.timelock_value', hours: number_with_precision(data[:morpho][:timelock_seconds] / 3600.0, precision: 1, strip_insignificant_zeros: true)) ] if data.dig(:morpho, :timelock_seconds))
+        ].compact.each do |label, value| %>
+          <div>
+            <dt class="text-sm text-base-content/70"><%= label %></dt>
+            <dd class="mt-1 text-xl font-semibold tabular-nums"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+      <p class="mt-4 text-sm text-base-content/70"><%= t('adapters.vault.asset') %> <a class="break-all font-mono hover:text-primary" href="<%= contract_path(chain: @chain.slug, address: asset[:address]) %>"><%= asset[:address] %></a></p>
+
+      <% if data[:morpho] && data[:morpho][:markets].any? %>
+        <h3 class="mt-6 font-semibold"><%= t('adapters.vault.markets_heading') %></h3>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead><tr><th><%= t('adapters.vault.collateral') %></th><th class="text-right"><%= t('adapters.vault.supplied', asset: asset[:symbol]) %></th><th class="text-right"><%= t('adapters.vault.share') %></th><th class="text-right">LLTV</th><th class="text-right"><%= t('adapters.vault.utilization') %></th></tr></thead>
+            <tbody class="tabular-nums">
+              <% data[:morpho][:markets].each do |market| %>
+                <tr>
+                  <td class="font-semibold"><%= market[:idle] ? t('adapters.vault.idle') : (market[:collateral_symbol] || market[:collateral]) %></td>
+                  <td class="text-right"><%= number_with_delimiter(market[:supplied].round) %></td>
+                  <td class="text-right"><%= rate_pct(market[:share]) %></td>
+                  <td class="text-right"><%= market[:idle] ? "—" : rate_pct(market[:lltv]) %></td>
+                  <td class="text-right"><%= market[:idle] ? "—" : rate_pct(market[:utilization]) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

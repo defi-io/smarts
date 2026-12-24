@@ -48,6 +48,7 @@ Rails.application.routes.draw do
     GetRecentEventsTool,
     GetStablecoinSupplyTool,
     GetUniswapV3PoolTool,
+    GetVaultTool,
     GetYieldPoolsTool,
     InspectAddressTool,
     QuoteUniswapV3SwapTool,
@@ -67,7 +68,7 @@ Rails.application.routes.draw do
     server = MCP::Server.new(
       name: "smarts",
       version: "0.1.0",
-      instructions: "Live docs for verified smart contracts on Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood Chain, and Arc. Use these tools to read on-chain state, ERC-20 token info, Uniswap V3 pool state, pool discovery and swap quotes, Aave V3 lending markets, DefiLlama stablecoin supply / protocol TVL / yield pools, and to classify any address.",
+      instructions: "Live docs for verified smart contracts on Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood Chain, and Arc. Use these tools to read on-chain state, ERC-20 token info, Uniswap V3 pool state, pool discovery and swap quotes, Aave V3 lending markets, ERC-4626 vaults, DefiLlama stablecoin supply / protocol TVL / yield pools, and to classify any address.",
       tools: tools
     )
     MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true, allowed_hosts: mcp_allowed_hosts)

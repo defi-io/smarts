@@ -48,6 +48,23 @@ templates = [
     ]
   },
   {
+    protocol_key: "erc4626",
+    display_name: "ERC-4626 Vault",
+    description: "Tokenized vault: shares represent a claim on one underlying asset.",
+    match_type: "required_selectors",
+    priority: 50,
+    required_selectors: [
+      sel("asset()"),
+      sel("totalAssets()"),
+      sel("convertToAssets(uint256)"),
+      sel("deposit(uint256,address)"),
+      sel("redeem(uint256,address,address)"),
+      sel("totalSupply()"),
+      sel("balanceOf(address)"),
+      sel("transfer(address,uint256)")
+    ]
+  },
+  {
     protocol_key: "erc20",
     display_name: "ERC-20 Token",
     description: "Fungible token following the ERC-20 standard.",

@@ -127,6 +127,21 @@ en:
 
   # Protocol adapters
   adapters:
+    vault:
+      timelock: "Timelock on changes"
+      timelock_value: "%{hours}h"
+      error: "Could not read vault state:"
+      total_assets: "Total assets"
+      tvl: "TVL"
+      share_price: "1 %{share} is worth"
+      fee: "Performance fee"
+      asset: "Underlying asset:"
+      markets_heading: "Where deposits are lent"
+      collateral: "Collateral"
+      supplied: "Lent (%{asset})"
+      share: "Share of vault"
+      utilization: "Utilization"
+      idle: "Idle"
     erc20:
       error: "Could not read token state:"
       issued_by: "Issued by"

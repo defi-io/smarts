@@ -196,6 +196,7 @@ production"。所以：这条链正式对外推之前，先拿 Blockscout API ke
 | Month 2 | Uniswap V3 全生态（Router、Factory、NFTManager）| UniswapV3Adapter 扩展 |
 | Month 3 | Aave V3 | AaveV3Adapter |
 | Month 3 | 通用 ERC-20 / ERC-721 | GenericErc20Adapter |
+| Month 4+ | ERC-4626 金库（sUSDS / sUSDe / Morpho V1 金库等）| Erc4626VaultAdapter |
 | Month 4+ | Polymarket (CTFExchange / NegRiskCtfExchange / ConditionalTokens / UmaCtfAdapter) | PolymarketAdapter |
 
 ### Polymarket（off-chain API 例外）
@@ -336,6 +337,7 @@ smarts/
 │   │       ├── base_adapter.rb              # 适配器基类
 │   │       ├── uniswap_v3_adapter.rb        # Month 1-2
 │   │       ├── aave_v3_pool_adapter.rb      # Aave V3 Pool：直接读 Pool（getReservesList / getReserveData），按地址白名单匹配
+│   │       ├── erc4626_vault_adapter.rb     # ERC-4626 金库；Morpho V1 金库另列出存款借给了哪些 Morpho Blue 市场
 │   │       └── generic_erc20_adapter.rb     # fallback
 │   │
 │   ├── jobs/
@@ -352,6 +354,7 @@ smarts/
 │   │   ├── get_erc20_info_tool.rb           # ERC-20 实时元数据
 │   │   ├── get_protocol_tvl_tool.rb         # DefiLlama 协议 TVL（总量 / 各链 / 1d·7d 变化）
 │   │   ├── get_stablecoin_supply_tool.rb    # DefiLlama 稳定币流通量（总量 / 各链 / 锚定）
+│   │   ├── get_vault_tool.rb                # ERC-4626 金库（总资产 / 份额价格 / Morpho 市场分布）
 │   │   ├── get_yield_pools_tool.rb          # DefiLlama 收益池（按项目 / 链 / 代币筛选）
 │   │   ├── quote_uniswap_v3_swap_tool.rb    # V3 单池报价：输出量、执行价 vs 现货、价格冲击、gas
 │   │   ├── get_recent_events_tool.rb        # 合约近期事件（按 ABI 解码）
