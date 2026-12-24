@@ -312,6 +312,17 @@ module ContractsHelper
     flag.to_s.tr("_", " ").titleize
   end
 
+  # "3 of 5 multisig", "Timelock, 48h delay", "Wallet (EOA)", …
+  def control_holder_label(holder)
+    case holder && holder[:kind]
+    when "wallet"   then t("contracts.admin_risk.holder.wallet")
+    when "multisig" then t("contracts.admin_risk.holder.multisig", threshold: holder[:threshold], count: holder[:owner_count])
+    when "timelock" then t("contracts.admin_risk.holder.timelock", hours: number_with_precision(holder[:delay_seconds] / 3600.0, precision: 1, strip_insignificant_zeros: true))
+    when "contract"
+      holder[:owner] ? t("contracts.admin_risk.holder.owned_contract", owner: "#{holder[:owner].first(6)}…#{holder[:owner].last(4)}") : t("contracts.admin_risk.holder.contract")
+    end
+  end
+
   def admin_risk_badge_class(flag)
     case flag.to_s
     when "upgradeable" then "badge-warning"

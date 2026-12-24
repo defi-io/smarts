@@ -158,4 +158,19 @@ class AdminRisk::ProfilerTest < ActiveSupport::TestCase
     assert_equal "Could not build admin risk profile.", profile.summary
     assert_empty profile.risk_flags
   end
+
+  test "adds the proxy admin after the implementation and tags each address with its holder" do
+    contract = Contract.create!(chain: chains(:ethereum), address: "0x" + "7" * 40, name: "Proxy", implementation_address: "0x" + "8" * 40, abi: [])
+    admin = "0x" + "9" * 40
+    asked = nil
+    holders = ->(chain:, addresses:) { asked = addresses; { admin => { kind: "wallet" } } }
+
+    profile = stub_class_method(ChainReader::ControlHolders, :proxy_admin, ->(**) { admin }) do
+      stub_class_method(ChainReader::ControlHolders, :call, holders) { AdminRisk::Profiler.call(contract: contract) }
+    end
+
+    assert_equal %w[implementation proxy_admin], profile.controls.map { |c| c[:key] }
+    assert_equal({ kind: "wallet" }, profile.controls.last[:holder])
+    assert_equal [ admin ], asked, "the implementation is code, not a holder"
+  end
 end

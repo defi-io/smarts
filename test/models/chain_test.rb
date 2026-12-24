@@ -36,8 +36,8 @@ class ChainTest < ActiveSupport::TestCase
     assert_equal "BNB", Chain.new(slug: "bnb").native_symbol
   end
 
-  test "native_symbol returns MATIC for polygon" do
-    assert_equal "MATIC", Chain.new(slug: "polygon").native_symbol
+  test "native_symbol returns POL for polygon" do
+    assert_equal "POL", Chain.new(slug: "polygon").native_symbol
   end
 
   test "native_symbol falls back to ETH for unknown slugs" do

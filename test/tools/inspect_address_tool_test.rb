@@ -37,7 +37,7 @@ class InspectAddressToolTest < ActiveSupport::TestCase
       result = @tool.payload(chain: "polygon", address: "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270")
       assert_equal true, result[:is_contract]
       assert_equal "contract", result[:kind]
-      assert_equal "MATIC", result[:balance][:symbol]
+      assert_equal "POL", result[:balance][:symbol]
     end
   end
 

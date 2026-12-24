@@ -44,6 +44,12 @@
       error: "無法載入近期動態："
       empty: "在當前區塊窗口中未找到近期事件。"
     admin_risk:
+      holder:
+        wallet: "一般錢包（EOA）"
+        multisig: "%{threshold}/%{count} 多簽"
+        timelock: "時間鎖，延遲 %{hours} 小時"
+        contract: "合約"
+        owned_contract: "合約，擁有者 %{owner}"
       section_label: "管理與風險"
       heading: "誰能修改規則？"
       polymarket_governance_title: "Polymarket 合約治理"

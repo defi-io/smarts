@@ -2,7 +2,7 @@
 
 class GetAdminRiskTool < ApplicationTool
   tool_name "get_admin_risk"
-  description "Get the current admin / risk profile for a verified contract: detected privileged controls, current control values, evidence, warnings, and freshness metadata. Accepts either a curated slug or chain+address."
+  description "Get the current admin / risk profile for a verified contract: detected privileged controls (including who can upgrade a proxy), current control values, what holds each one (wallet, multisig with threshold, timelock with delay, or contract), evidence, warnings, and freshness metadata. Accepts either a curated slug or chain+address."
 
   input_schema(
     properties: {

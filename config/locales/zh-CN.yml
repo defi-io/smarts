@@ -44,6 +44,12 @@
       error: "无法加载近期动态："
       empty: "在当前区块窗口中未找到近期事件。"
     admin_risk:
+      holder:
+        wallet: "普通钱包（EOA）"
+        multisig: "%{threshold}/%{count} 多签"
+        timelock: "时间锁，延迟 %{hours} 小时"
+        contract: "合约"
+        owned_contract: "合约，所有者 %{owner}"
       section_label: "管理与风险"
       heading: "谁能修改规则？"
       polymarket_governance_title: "Polymarket 合约治理"
