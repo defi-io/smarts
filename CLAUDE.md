@@ -128,13 +128,13 @@ external_apis:
 
 ## 支持范围（MVP 硬边界）
 
-### 支持的链 — 两层 tier 制度
+### 支持的链 — 只保留 8 条核心链
 
 链注册的唯一数据源是 `db/seeds/chains.rb`，由 `Chains::Seeder.call`（幂等）应用。
 **不再写 per-chain data migration**（`db/migrate/*_add_<chain>_chain.rb` 已废弃，参见 `add_bnb_chain.rb` 头部注释）。
 Production 部署由 `bin/docker-entrypoint` 在 server 启动时自动跑 `Chains::Seeder.call`。
 
-**Tier 1 — `full`**：完整能力，live state + activity + admin/risk + protocol adapters。
+每条链都提供完整能力：live state + activity + admin/risk + protocol adapters。没有"仅文档"层，也不收录测试网。
 - Ethereum (1) / Base (8453) / Arbitrum One (42161) / Optimism (10) / Polygon PoS (137) / BNB Smart Chain (56) / Robinhood Chain (4663) / Arc (5042)
 - 配置必备：`rpc_url`，所有链上读取走 `ChainReader::*`（Multicall3 + view caller + event decoder）
 - 适用于：Top DeFi 协议、需要 AI agent 查实时状态的合约
@@ -176,16 +176,12 @@ production"。所以：这条链正式对外推之前，先拿 Blockscout API ke
 `ROBINHOOD_RPC_URL` 配置 Alchemy endpoint；不要把 provider key 写进 seed 或数据库。未配置时继续
 使用 seed 里的公共 RPC，仅适合本地开发和低流量读取。
 
-**Tier 2 — `docs_only`**：只索引源代码 + ABI，不调 RPC。
-- 当前：Linea (59144)
-- 数据源：Etherscan V2 `getsourcecode` / `getabi` —— Etherscan **官方对所有支持链 + Free tier 都开放这两个端点**（其他端点如 `getLogs` 只在 paid + selected chains）
-- 配置：`rpc_url: nil`
-- 启用的 MCP tools：`get_contract_info`、`get_contract_source`
-- 禁用的 MCP tools（友好返回 docs-only error，不会 timeout）：`read_contract_state`、`get_erc20_info`、`get_uniswap_v3_pool`、`get_recent_events`、`get_admin_risk`、`inspect_address`
-- UI：show 页面只渲染 Docs + Source tabs，隐藏 Live State / Activity tabs，顶部显示 docs-only notice
-- 价值：用零额外成本覆盖长尾 EVM 链，引流长尾开发者，反向推广主流链
+**已下线的链（2026-12-24）**：原来的 45 条（22 条测试网 + 23 条只有源码/ABI 的主网）已下线，slug 记在
+`Chain::RETIRED_SLUGS`，它们的 `/chains/:slug`、`/:chain/:address` 和 `/testnets` 都 301 到 `/chains`。
+数据库里的行没有删除，所以按 slug 查链一律走 `Chain.supported.find_by`，不要直接 `Chain.find_by`。
+要恢复或新增一条链，必须先有可用的 RPC（含 `eth_getLogs`）和已验证源码的数据源，下一个候选是 Monad。
 
-加新链流程：编辑 `db/seeds/chains.rb` → `bin/rails db:seed`（或部署即自动跑）。
+加新链流程：编辑 `db/seeds/chains.rb` 和 `Chain::DISPLAY_ORDER`（曾下线的从 `RETIRED_SLUGS` 移除） → `bin/rails db:seed`（或部署即自动跑）。
 
 ### 支持的合约
 - 必须是 Solidity 编写
@@ -498,6 +494,9 @@ end
 
 MCP tools 只是**协议翻译层**，真正的业务逻辑在 Service Objects 里。
 
+文章发布的 3 个工具（`list_article_drafts` / `publish_article` / `validate_article_draft`）只对带有效
+publish token 的连接可见，公开连接的工具列表里没有它们。公开注册已关闭，新账号只能在 console 里建。
+
 ### 前端
 
 - **所有新功能默认 Server Component** — 只用 Turbo Frames 和 Stimulus 做局部交互
@@ -661,5 +660,5 @@ MCP tools 只是**协议翻译层**，真正的业务逻辑在 Service Objects �
 
 ---
 
-_Last updated: 2026-09-16_
+_Last updated: 2026-12-24_
 _Maintained by: Bob (汪晓明) with Claude_

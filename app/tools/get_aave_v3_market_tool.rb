@@ -17,11 +17,9 @@ class GetAaveV3MarketTool < ApplicationTool
       chain_slug, error = resolve_chain_slug(chain: chain, slug: slug)
       return error if error
 
-      chain_record = Chain.find_by(slug: chain_slug)
+      chain_record = Chain.supported.find_by(slug: chain_slug)
       return { error: "unknown chain: #{chain_slug}" } unless chain_record
 
-      tier_error = check_full_tier(chain_record)
-      return tier_error if tier_error
 
       pool = ProtocolAdapters::AaveV3PoolAdapter.pool_address_for(chain_slug)
       return { error: "no Aave V3 market on #{chain_slug}; supported: #{supported_chains.join(', ')}" } unless pool

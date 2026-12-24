@@ -16,7 +16,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
 
-    refute_match ">Articles<", response.body
+    refute_match ">Articles<", response.body.split("</nav>").first
     refute_match ">My<", response.body
     assert_match ">EN<", response.body
   end
@@ -51,13 +51,12 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Supported chains", response.body
     assert_match "Ethereum", response.body
-    assert_match "Linea", response.body
-    assert_match "Docs only", response.body
-    assert_match "All networks", response.body
+    refute_match "Linea", response.body
+    refute_match "Sepolia", response.body
   end
 
-  test "chains index filters by search term and tier" do
-    get "/chains", params: { q: "PancakeSwap", tier: "full" }
+  test "chains index filters by search term" do
+    get "/chains", params: { q: "PancakeSwap" }
 
     assert_response :success
     assert_match "BNB Smart Chain", response.body
@@ -65,26 +64,34 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     refute_match "Linea", response.body
   end
 
-  test "chains index filters by network" do
-    get "/chains", params: { network: "mainnet" }
-
-    assert_response :success
-    assert_match "Mainnets", response.body
-    assert_match "Ethereum", response.body
+  test "retired chains and testnets redirect to the chain directory" do
+    address = "0x#{'a' * 40}"
+    {
+      "/testnets" => "/chains",
+      "/cn/testnets" => "/cn/chains",
+      "/chains/linea" => "/chains",
+      "/tw/chains/monad-testnet.md" => "/tw/chains",
+      "/linea/#{address}" => "/chains",
+      "/cn/blast/#{address}.md" => "/cn/chains",
+      "/opbnb/#{address}/live" => "/chains"
+    }.each do |from, to|
+      get from
+      assert_response :moved_permanently, from
+      assert_equal "http://www.example.com#{to}", response.location, from
+    end
   end
 
-  test "testnets route renders the testnet directory shell" do
-    get "/testnets"
+  test "unknown chains are still a 404" do
+    get "/chains/solana"
+    assert_response :not_found
+  end
 
-    assert_response :success
-    assert_match "Testnet directory", response.body
-    assert_match "Supported testnets", response.body
-    assert_match "RPC", response.body
-    assert_match "Explorer", response.body
-    assert_match "Faucet", response.body
-    assert_match "Verify", response.body
-    assert_match 'href="https://testnet.monadvision.com"', response.body
-    assert_match 'href="https://testnet.stablescan.xyz"', response.body
+  test "articles are linked from the footer, not the main navigation" do
+    get "/chains"
+
+    nav, rest = response.body.split("</nav>", 2)
+    refute_match %r{href="/articles"}, nav
+    assert_match %r{href="/articles"}, rest[/<footer.*/m]
   end
 
   test "chain detail renders the contract catalog" do
@@ -97,16 +104,9 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_match "/chains/eth.md", response.body
   end
 
-  test "docs-only chain pages use docs-oriented wording" do
-    get "/chains/celo"
-
-    assert_response :success
-    assert_match "Indexed source, ABI, and contract references.", response.body
-    assert_match "Indexed", response.body
-  end
-
   test "chain pages without contracts omit the contracts heading" do
-    get "/chains/sepolia"
+    Contract.joins(:chain).where(chains: { slug: "robinhood" }).update_all(catalog_kind: nil)
+    get "/chains/robinhood"
 
     assert_response :success
     refute_match(/>Contracts<\/h2>/, response.body)
@@ -348,7 +348,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
   # slugs, malformed addresses before they hit production.
 
   test "every FEATURED entry has a supported chain slug" do
-    supported = Chain.pluck(:slug)
+    supported = Chain::DISPLAY_ORDER
     MarketingController::FEATURED.each do |item|
       assert_includes supported, item[:chain],
                       "FEATURED entry #{item[:symbol]} uses unsupported chain #{item[:chain].inspect}"
@@ -480,9 +480,9 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
                  "main domain must not leak the mcp_docs hero"
   end
 
-  test "mcp_docs exposes all the tools defined in app/tools/" do
+  test "mcp_docs exposes all the public tools defined in app/tools/" do
     app_tool_names = Dir.glob(Rails.root.join("app/tools/*_tool.rb"))
-                        .reject { |p| p.include?("application_tool") }
+                        .reject { |p| p.include?("application_tool") || p.include?("article") }
                         .map { |p| File.basename(p, "_tool.rb") }
 
     documented = MarketingController::MCP_TOOLS.map { |t| t[:name] }

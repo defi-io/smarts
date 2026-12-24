@@ -44,7 +44,6 @@
         </a>
         <div class="<%= content_for(:nav_link_class).presence || 'flex items-center gap-4 text-sm font-medium text-gray-600' %>">
           <% unless content_for(:hide_secondary_nav).present? %>
-            <%= link_to t('nav.articles'), localized_articles_index_path, class: (content_for(:nav_link_item_class).presence || "hover:text-gray-950") %>
             <%= link_to t('nav.chains'), public_chains_index_path, class: (content_for(:nav_link_item_class).presence || "hover:text-gray-950") %>
             <% if authenticated? %>
               <%= link_to t('nav.my'), my_path, class: (content_for(:nav_link_item_class).presence || "hover:text-gray-950") %>
@@ -77,7 +76,7 @@
       <%= yield %>
     </main>
     <footer class="<%= content_for(:footer_class).presence || 'container mx-auto mt-12 border-t border-gray-200 px-3 py-8 sm:px-5' %>">
-      <p class="<%= content_for(:footer_text_class).presence || 'text-xs text-gray-600' %>"><%= Time.now.year %> · <%= t('footer.built_by') %> <a href="https://chain.dev" class="<%= content_for(:footer_link_class).presence || 'text-gray-500 hover:text-gray-400 underline' %>">chain.dev</a></p>
+      <p class="<%= content_for(:footer_text_class).presence || 'text-xs text-gray-600' %>"><%= Time.now.year %> · <%= t('footer.built_by') %> <a href="https://chain.dev" class="<%= content_for(:footer_link_class).presence || 'text-gray-500 hover:text-gray-400 underline' %>">chain.dev</a> · <%= link_to t('nav.articles'), localized_articles_index_path, class: (content_for(:footer_link_class).presence || 'text-gray-500 hover:text-gray-400 underline') %></p>
     </footer>
     <!-- 100% privacy-first analytics -->
     <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>

@@ -1,5 +1,4 @@
 Rails.application.routes.draw do
-  resources :users, only: %i[new create]
   resource :session
   resources :passwords, param: :token
   resources :accounts, only: :index
@@ -32,33 +31,29 @@ Rails.application.routes.draw do
   # Tool classes are eagerly referenced here so Zeitwerk autoloads them
   # when routes are drawn; constructor takes the array directly.
   # ──────────────────────────────────────────────────────────────────────
-  mcp_server = MCP::Server.new(
-    name: "smarts",
-    version: "0.1.0",
-    instructions: "Live docs for verified smart contracts on Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood Chain, and Arc. Use these tools to read on-chain state, ERC-20 token info, Uniswap V3 pool state, pool discovery and swap quotes, Aave V3 lending markets, DefiLlama stablecoin supply / protocol TVL / yield pools, and to classify any address.",
-    tools: [
-      FindUniswapV3PoolsTool,
-      GetContractInfoTool,
-      GetContractSourceTool,
-      GetAdminRiskTool,
-      GetAaveV3MarketTool,
-      GetErc20InfoTool,
-      GetPolymarketMarketTool,
-      GetPolymarketPositionTool,
-      GetPolymarketResolutionTool,
-      GetProtocolTvlTool,
-      GetRecentEventsTool,
-      GetStablecoinSupplyTool,
-      GetUniswapV3PoolTool,
-      GetYieldPoolsTool,
-      InspectAddressTool,
-      ListArticleDraftsTool,
-      PublishArticleTool,
-      QuoteUniswapV3SwapTool,
-      ValidateArticleDraftTool,
-      ReadContractStateTool
-    ]
-  )
+  #
+  # The article publishing tools are only useful with a publish token, so a
+  # request without a valid one gets a server that doesn't list them.
+  public_tools = [
+    FindUniswapV3PoolsTool,
+    GetContractInfoTool,
+    GetContractSourceTool,
+    GetAdminRiskTool,
+    GetAaveV3MarketTool,
+    GetErc20InfoTool,
+    GetPolymarketMarketTool,
+    GetPolymarketPositionTool,
+    GetPolymarketResolutionTool,
+    GetProtocolTvlTool,
+    GetRecentEventsTool,
+    GetStablecoinSupplyTool,
+    GetUniswapV3PoolTool,
+    GetYieldPoolsTool,
+    InspectAddressTool,
+    QuoteUniswapV3SwapTool,
+    ReadContractStateTool
+  ]
+  publishing_tools = [ ListArticleDraftsTool, PublishArticleTool, ValidateArticleDraftTool ]
 
   # mcp >= 0.23 rejects any Host outside 127.0.0.1/::1/localhost (DNS-rebinding
   # protection), so every host that serves /mcp must be listed here or the
@@ -68,18 +63,22 @@ Rails.application.routes.draw do
   mcp_allowed_hosts += %w[mcp.localhost d.smarts.md] if Rails.env.development?
   mcp_allowed_hosts += %w[www.example.com] if Rails.env.test? # integration-test default host
 
-  mcp_transport = MCP::Server::Transports::StreamableHTTPTransport.new(
-    mcp_server,
-    stateless: true,
-    allowed_hosts: mcp_allowed_hosts
-  )
+  public_mcp, publisher_mcp = [ public_tools, public_tools + publishing_tools ].map do |tools|
+    server = MCP::Server.new(
+      name: "smarts",
+      version: "0.1.0",
+      instructions: "Live docs for verified smart contracts on Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood Chain, and Arc. Use these tools to read on-chain state, ERC-20 token info, Uniswap V3 pool state, pool discovery and swap quotes, Aave V3 lending markets, DefiLlama stablecoin supply / protocol TVL / yield pools, and to classify any address.",
+      tools: tools
+    )
+    MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true, allowed_hosts: mcp_allowed_hosts)
+  end
 
-  # Wrap the transport so each request authenticates an optional
+  # Wrap the transports so each request authenticates an optional
   # `Authorization: Bearer <publish_token>` and surfaces the user on
   # `Current.mcp_user` for downstream tools.
   mcp_app = Rack::Builder.new do
     use McpBearerAuth
-    run mcp_transport
+    run ->(env) { (Current.mcp_user ? publisher_mcp : public_mcp).call(env) }
   end.to_app
 
   mount mcp_app => "/mcp"
@@ -105,10 +104,17 @@ Rails.application.routes.draw do
   get ":locale/chains", to: "chains#index", as: :localized_chains,
     constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys) }
   get "chains", to: "chains#index"
-  get ":locale/testnets", to: "chains#index", as: :localized_testnets,
-    defaults: { scope: "testnets", network: "testnet" },
-    constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys) }
-  get "testnets", to: "chains#index", defaults: { scope: "testnets", network: "testnet" }
+
+  # Retired chains: directory pages, contract pages and testnets all go to /chains.
+  locale_prefix = Regexp.union(Article::LOCALE_ROUTE_MAP.keys)
+  retired_chain = Regexp.union(Chain::RETIRED_SLUGS)
+  to_chains = redirect { |params, _request| [ "", params[:locale], "chains" ].compact.join("/") }
+  scope "(:locale)", constraints: { locale: locale_prefix } do
+    get "testnets", to: to_chains
+    get "chains/:slug(.:format)", to: to_chains, constraints: { slug: retired_chain }
+    get ":chain/:address(/*island)", to: to_chains, constraints: { chain: retired_chain, address: /0x[0-9a-fA-F]{40}/ }
+  end
+
   get ":locale/chains/:slug(.:format)", to: "chains#show", as: :localized_chain,
     constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys), slug: /[a-z0-9-]+/, format: /html|md/ }
   get "chains/:slug(.:format)", to: "chains#show", as: :chain,

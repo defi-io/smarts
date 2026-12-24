@@ -35,26 +35,24 @@ class McpBearerAuthFlowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "list_article_drafts returns auth error without Bearer token" do
-    body = post_mcp(
-      method: "tools/call",
-      params: { name: "list_article_drafts", arguments: {} },
-      bearer: nil
-    )
+  PUBLISHING_TOOLS = %w[list_article_drafts publish_article validate_article_draft].freeze
 
-    payload = JSON.parse(body.dig("result", "content", 0, "text"))
-    assert_equal "Authorization: Bearer <publish_token> header is missing or invalid", payload["error"]
+  test "publishing tools are listed only for a valid Bearer token" do
+    names = ->(bearer) { post_mcp(method: "tools/list", params: {}, bearer: bearer).dig("result", "tools").map { |t| t["name"] } }
+
+    assert_empty names.call(nil) & PUBLISHING_TOOLS
+    assert_empty names.call("bogus") & PUBLISHING_TOOLS
+    assert_equal PUBLISHING_TOOLS, (names.call("sma_test_token_one") & PUBLISHING_TOOLS).sort
+    assert_empty names.call(nil) & PUBLISHING_TOOLS, "a publisher request must not affect the next anonymous one"
   end
 
-  test "list_article_drafts returns auth error with invalid Bearer token" do
-    body = post_mcp(
-      method: "tools/call",
-      params: { name: "list_article_drafts", arguments: {} },
-      bearer: "bogus"
-    )
+  test "publishing tools cannot be called without a valid Bearer token" do
+    [ nil, "bogus" ].each do |bearer|
+      body = post_mcp(method: "tools/call", params: { name: "list_article_drafts", arguments: {} }, bearer: bearer)
 
-    payload = JSON.parse(body.dig("result", "content", 0, "text"))
-    assert_equal "Authorization: Bearer <publish_token> header is missing or invalid", payload["error"]
+      assert_match(/list_article_drafts/, body.to_json)
+      assert(body["error"] || body.dig("result", "isError"), "expected a rejection, got #{body.inspect}")
+    end
   end
 
   test "production MCP hosts pass the transport's Host check" do

@@ -22,8 +22,6 @@ module Chains
       :slug,
       :name,
       :chain_id,
-      :tier,
-      :network_kind,
       :summary,
       :docs_url,
       :explorer_url,
@@ -32,22 +30,6 @@ module Chains
       :contracts,
       keyword_init: true
     ) do
-      def full?
-        tier.to_s == "full"
-      end
-
-      def docs_only?
-        tier.to_s == "docs_only"
-      end
-
-      def mainnet?
-        network_kind.to_s == "mainnet"
-      end
-
-      def testnet?
-        network_kind.to_s == "testnet"
-      end
-
       def contract_count
         contracts.length
       end
@@ -76,7 +58,7 @@ module Chains
       end
 
       def fetch(slug)
-        record = ::Chain.find_by(slug: slug)
+        record = ::Chain.supported.find_by(slug: slug)
         raise KeyError, "unknown chain: #{slug}" unless record
 
         from_record(record)
@@ -87,8 +69,6 @@ module Chains
           slug: record.slug,
           name: record.name,
           chain_id: record.chain_id,
-          tier: record.tier,
-          network_kind: record.network_kind,
           summary: record.summary,
           docs_url: record.docs_url,
           explorer_url: record.explorer_url,

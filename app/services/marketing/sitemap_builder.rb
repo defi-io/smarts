@@ -47,7 +47,7 @@ module Marketing
         loc: "#{SeoHelper::SITE_URL}#{chain.path}",
         lastmod: lastmod,
         changefreq: "monthly",
-        priority: chain.full? ? "0.7" : "0.5"
+        priority: "0.7"
       }
     end
 

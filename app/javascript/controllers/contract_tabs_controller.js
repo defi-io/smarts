@@ -27,11 +27,8 @@ export default class extends Controller {
 
   loadTab(event) {
     const target = event.target
-    // hasXTarget guards required because docs_only chains omit the activity
-    // tab entirely — accessing this.activityTarget when the target
-    // is absent throws and aborts the handler, blocking source from loading too.
-    if (this.hasActivityTarget   && target === this.activityTarget)   this.loadFrame("contract_activity",   this.activityUrlValue)
-    if (this.hasSourceTarget     && target === this.sourceTarget)     this.loadFrame("contract_source",     this.sourceUrlValue)
+    if (target === this.activityTarget)   this.loadFrame("contract_activity",   this.activityUrlValue)
+    if (target === this.sourceTarget)     this.loadFrame("contract_source",     this.sourceUrlValue)
   }
 
   // ── private ──────────────────────────────────────────────────────────
@@ -45,7 +42,7 @@ export default class extends Controller {
   }
 
   show(target) {
-    if (target === "activity"   && this.hasActivityTarget)   this.activityTarget.checked = true
+    if (target === "activity")   this.activityTarget.checked = true
   }
 
   appendParams(base, params, keys) {
