@@ -121,6 +121,7 @@ Rails.application.routes.draw do
     constraints: { slug: /[a-z0-9-]+/, format: /html|md/ }
 
   get "polymarket", to: "marketing#polymarket"
+  get "(:locale)/live-board", to: "marketing#live_board", as: :live_board, constraints: { locale: locale_prefix }
   get "sitemap.xml", to: "marketing#sitemap", defaults: { format: :xml }
   get "robots.txt", to: "marketing#robots", defaults: { format: :text }
 

@@ -502,6 +502,7 @@ publish token 的连接可见，公开连接的工具列表里没有它们。公
 - **所有新功能默认 Server Component** — 只用 Turbo Frames 和 Stimulus 做局部交互
 - 不写任何自定义 JS 框架，所有 JS 都是 Stimulus controller
 - Live 链上数据用 Turbo Streams 推送（通过 `turbo_stream.update`）或定时 Turbo Frame 刷新
+- 颜色只用 daisyUI 语义名（`base-*` / `primary` / `success` …，定义在 `app/assets/tailwind/application.css`），不写 `gray-500`、`slate-900` 这类具体色阶，深色模式才能自动生效
 - 样式只用 Tailwind 原生类，必要时加 `@apply` 组件到 `application.tailwind.css`
 
 ---

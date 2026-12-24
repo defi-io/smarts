@@ -36,17 +36,17 @@
 
 <%# Inner px-0 — outer <main> in the layout already supplies horizontal
     padding. Doubling was wasting ~72px of mobile width. %>
-<div class="max-w-5xl mx-auto py-4 sm:py-8">
+<div class="max-w-6xl mx-auto py-4 sm:py-8">
   <div class="mb-8">
     <div class="flex items-center gap-3 mb-2 flex-wrap">
-      <h1 class="text-3xl font-bold"><%= contract_name %></h1>
-      <span class="badge badge-primary"><%= @chain.name %></span>
+      <h1 class="text-4xl font-semibold tracking-tight"><%= contract_name %></h1>
+      <span class="badge badge-soft badge-primary"><%= @chain.name %></span>
       <% if contract_protocol_badge.present? %>
         <span class="badge badge-outline" title="<%= contract_protocol_description %>">
           <%= contract_protocol_badge %>
         </span>
       <% end %>
-      <%= link_to t('contracts.show.browse_chains'), public_chains_index_path, class: "text-sm font-semibold text-sky-600 underline decoration-sky-400/40 underline-offset-4 hover:text-sky-500" %>
+      <%= link_to t('contracts.show.browse_chains'), public_chains_index_path, class: "text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary" %>
     </div>
     <p class="font-mono text-sm opacity-70 break-all"><%= @contract.address %></p>
     <% if @contract.implementation_address.present? %>
@@ -64,8 +64,6 @@
     <% end %>
   </div>
 
-  <%= render "contracts/mcp_info" %>
-
   <%# Protocol adapter panel — loaded eagerly via Turbo Frame so the shell
       itself skips the RPC / API calls that panel_data triggers. %>
   <turbo-frame id="contract_live" src="<%= contract_island_path("live") %>" loading="eager">
@@ -73,6 +71,8 @@
   </turbo-frame>
 
   <%= render "contracts/admin_risk" %>
+
+  <%= render "contracts/mcp_info" %>
 
   <%# data-turbo-permanent on each tab radio so user's selection survives the
       background-job-triggered Turbo morph refresh. Server-rendered `checked`

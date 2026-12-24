@@ -1,15 +1,4 @@
-<% content_for :body_class, "overflow-x-hidden bg-slate-950 text-slate-100" %>
-<% content_for :nav_class, "border-b border-white/10 bg-transparent px-3 py-4 sm:px-5" %>
-<% content_for :brand_class, "text-xl font-bold text-white hover:text-slate-200" %>
-<% content_for :nav_link_class, "flex items-center gap-4 text-sm font-medium text-slate-300" %>
-<% content_for :nav_link_item_class, "hover:text-white" %>
-<% content_for :footer_class, "container mx-auto mt-12 border-t border-white/10 px-3 py-8 sm:px-5" %>
-<% content_for :footer_text_class, "text-xs text-slate-400" %>
-<% content_for :footer_link_class, "text-slate-300 underline hover:text-white" %>
-
-<% seo_title = t("chains.index.seo_title") %>
-<% seo_description = t("chains.index.seo_description") %>
-<% seo_meta title: seo_title, description: seo_description %>
+<% seo_meta title: t("chains.index.seo_title"), description: t("chains.index.seo_description") %>
 
 <% content_for :head do %>
   <%= render_json_ld(Seo::JsonLd.item_list(
@@ -19,128 +8,32 @@
   )) %>
 <% end %>
 
-<div class="-mx-3 relative isolate overflow-hidden sm:-mx-5">
-  <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(56,189,248,0.16),transparent_24%),radial-gradient(circle_at_80%_20%,rgba(16,185,129,0.12),transparent_22%),linear-gradient(180deg,#09111f_0%,#07101a_48%,#050b14_100%)]"></div>
-  <div class="absolute inset-0 -z-10 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:5rem_5rem] opacity-15"></div>
+<div class="mx-auto max-w-6xl py-12">
+  <h1 class="text-4xl font-semibold tracking-tight"><%= t("chains.index.heading") %></h1>
+  <p class="mt-4 max-w-2xl text-lg text-base-content/70"><%= t("chains.index.description") %></p>
 
-  <div class="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 sm:px-8 lg:px-10">
-    <section>
-      <div class="space-y-6">
-        <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/20 bg-sky-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-sky-200">
-          <%= t("chains.index.badge") %>
-        </div>
-        <div>
-          <h1 class="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
-            <%= t("chains.index.heading") %>
-          </h1>
-          <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
-            <%= t("chains.index.description") %>
-          </p>
-        </div>
+  <%= form_with url: public_chains_index_path, method: :get, local: true, class: "mt-8 flex max-w-xl gap-2" do %>
+    <input type="search" name="q" value="<%= @query %>" aria-label="<%= t("chains.index.search_label") %>" placeholder="<%= t("chains.index.search_placeholder") %>" class="input w-full">
+    <button type="submit" class="btn btn-primary"><%= t("chains.index.search_submit") %></button>
+    <% if @query.present? %><a href="<%= public_chains_index_path %>" class="btn btn-ghost"><%= t("chains.index.clear") %></a><% end %>
+  <% end %>
 
-        <div class="rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-2xl shadow-slate-950/20 backdrop-blur">
-          <%= form_with url: public_chains_index_path, method: :get, local: true, class: "mt-5 grid gap-3" do %>
-            <div class="grid gap-3 md:grid-cols-[1fr_auto]">
-              <div>
-                <label class="mb-2 block text-xs font-semibold uppercase tracking-[0.3em] text-slate-400" for="chains_q">
-                  <%= t("chains.index.search_label") %>
-                </label>
-                <input
-                  id="chains_q"
-                  type="search"
-                  name="q"
-                  value="<%= @query %>"
-                  placeholder="<%= t("chains.index.search_placeholder") %>"
-                  class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-4 text-base text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
-                >
-              </div>
-
-              <div class="flex items-end gap-2">
-                <button
-                  type="submit"
-                  class="w-full rounded-2xl bg-sky-400 px-5 py-4 text-base font-semibold text-slate-950 transition-colors hover:bg-sky-300 cursor-pointer"
-                >
-                  <%= t("chains.index.search_submit") %>
-                </button>
-                <% if @query.present? %>
-                  <a href="<%= public_chains_index_path %>" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10">
-                    <%= t("chains.index.clear") %>
-                  </a>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      </div>
-
-    </section>
-
-        <section class="mt-12">
-          <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 class="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-200"><%= t("chains.index.live_heading") %></h2>
-              <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400"><%= t("chains.index.live_subtitle") %></p>
-            </div>
-            <div class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-400">
-              <%= @chains.length %> <%= t("chains.index.stat_visible") %>
-            </div>
+  <% if @chains.any? %>
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      <% @chains.each do |chain| %>
+        <a href="<%= public_chain_path(chain.slug) %>" class="group rounded-box border border-base-300 p-6 transition-colors hover:border-primary">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="text-xl font-semibold group-hover:text-primary"><%= chain.name %></h2>
+            <span class="font-mono text-sm text-base-content/70"><%= t("chains.index.metric_chain_id") %> <%= chain.chain_id %></span>
           </div>
-
-          <% if @chains.any? %>
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <% @chains.each do |chain| %>
-                <div class="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-slate-900/75 p-5 shadow-xl shadow-slate-950/20 transition-all hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-slate-900/90">
-                  <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400/70 via-sky-400/70 to-cyan-400/30 opacity-90"></div>
-
-                  <div class="flex items-start justify-between gap-4">
-                    <div class="min-w-0">
-                      <h3 class="mt-3 text-xl font-bold text-white transition-colors group-hover:text-sky-300">
-                        <a href="<%= public_chain_path(chain.slug) %>" class="hover:text-sky-300"><%= chain.name %></a>
-                      </h3>
-                      <p class="mt-2 text-sm leading-6 text-slate-400"><%= chain.summary %></p>
-                    </div>
-                  </div>
-
-                  <div class="mt-5 grid grid-cols-1 gap-3">
-                    <div class="rounded-2xl border border-white/10 bg-white/5 p-3">
-                      <p class="text-[10px] uppercase tracking-[0.3em] text-slate-500"><%= t("chains.index.metric_chain_id") %></p>
-                      <p class="mt-2 font-mono text-lg text-white"><%= chain.chain_id %></p>
-                    </div>
-                  </div>
-
-                  <div class="mt-4 flex flex-wrap gap-2">
-                    <% chain.top_kinds(3).each do |kind, count| %>
-                      <span class="rounded-full border border-white/10 bg-slate-950/60 px-3 py-1 text-xs text-slate-200"><%= kind %> <%= count %></span>
-                    <% end %>
-                  </div>
-
-                  <div class="mt-4 flex flex-wrap gap-2 text-xs">
-                    <% chain.contracts.first(3).each do |contract| %>
-                      <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-200"><%= contract.name %></span>
-                    <% end %>
-                    <% if chain.contracts.length > 3 %>
-                      <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-400">+<%= chain.contracts.length - 3 %></span>
-                    <% end %>
-                  </div>
-
-                  <% if chain.docs_url.present? %>
-                    <div class="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500">
-                      <span><%= t("chains.index.docs_link") %> <%= chain.docs_url.sub(%r{\Ahttps?://}, "").split("/").first %></span>
-                      <span class="flex items-center gap-2">
-                        <a href="<%= public_chain_markdown_path(chain.slug) %>" class="text-sky-300 underline decoration-sky-400/40 underline-offset-4 hover:text-sky-200">
-                          <%= t("chains.index.markdown_link") %>
-                        </a>
-                      </span>
-                    </div>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-          <% else %>
-            <div class="rounded-3xl border border-dashed border-white/10 bg-slate-900/50 p-6 text-sm text-slate-400">
-              <%= t("chains.index.no_results") %>
-            </div>
+          <p class="mt-2 leading-7 text-base-content/70"><%= chain.summary %></p>
+          <% if chain.contracts.any? %>
+            <p class="mt-4 text-sm"><%= chain.contracts.first(4).map(&:name).join(" · ") %><% if chain.contract_count > 4 %> <span class="text-base-content/70">+<%= chain.contract_count - 4 %></span><% end %></p>
           <% end %>
-        </section>
-  </div>
+        </a>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="mt-10 text-base-content/70"><%= t("chains.index.no_results") %></p>
+  <% end %>
 </div>

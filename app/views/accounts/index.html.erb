@@ -2,16 +2,16 @@
 
 <div class="max-w-4xl mx-auto py-10 sm:py-14">
   <% if notice = flash[:notice] %>
-    <p class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"><%= notice %></p>
+    <p class="mb-6 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"><%= notice %></p>
   <% end %>
   <% if alert = flash[:alert] %>
     <p class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"><%= alert %></p>
   <% end %>
 
   <header class="mb-8">
-    <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gray-500"><%= t('accounts.index.section_label') %></p>
-    <h1 class="mt-3 text-4xl font-semibold tracking-tight text-gray-950"><%= t('accounts.index.heading') %></h1>
-    <p class="mt-3 max-w-2xl text-gray-600">
+    <p class="text-xs font-semibold uppercase tracking-[0.22em] text-base-content/70"><%= t('accounts.index.section_label') %></p>
+    <h1 class="mt-3 text-4xl font-semibold tracking-tight text-base-content"><%= t('accounts.index.heading') %></h1>
+    <p class="mt-3 max-w-2xl text-base-content/70">
       <%= t('accounts.index.description') %>
     </p>
   </header>
@@ -19,24 +19,24 @@
   <div class="space-y-3">
     <% Article::SUPPORTED_LOCALES.each do |locale| %>
       <% account = @accounts.find { |item| item.provider == "x" && item.locale == locale } %>
-      <div class="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-4 rounded-2xl border border-base-300 bg-base-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-4">
-          <span class="rounded-full bg-gray-100 px-3 py-1 font-mono text-xs font-semibold uppercase text-gray-600"><%= locale %></span>
+          <span class="rounded-full bg-base-200 px-3 py-1 font-mono text-xs font-semibold uppercase text-base-content/70"><%= locale %></span>
           <% if account %>
             <div>
-              <p class="font-semibold text-gray-950"><%= account.handle %></p>
-              <p class="text-xs font-medium text-emerald-700"><%= t('accounts.index.connected') %></p>
+              <p class="font-semibold text-base-content"><%= account.handle %></p>
+              <p class="text-xs font-medium text-success"><%= t('accounts.index.connected') %></p>
             </div>
           <% else %>
             <div>
-              <p class="font-semibold text-gray-950"><%= t('accounts.index.no_account') %></p>
-              <p class="text-xs text-gray-500"><%= t('accounts.index.skipped_until_connected', locale: locale) %></p>
+              <p class="font-semibold text-base-content"><%= t('accounts.index.no_account') %></p>
+              <p class="text-xs text-base-content/70"><%= t('accounts.index.skipped_until_connected', locale: locale) %></p>
             </div>
           <% end %>
         </div>
 
         <%= link_to(account ? t('accounts.index.reconnect_x') : t('accounts.index.connect_x'), auth_x_path(locale: locale),
-          class: "inline-flex items-center justify-center rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-800 hover:border-gray-950 hover:text-gray-950") %>
+          class: "inline-flex items-center justify-center rounded-xl border border-base-300 px-4 py-2 text-sm font-semibold text-base-content hover:border-primary hover:text-primary") %>
       </div>
     <% end %>
   </div>

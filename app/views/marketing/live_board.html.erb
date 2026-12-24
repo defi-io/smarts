@@ -1,0 +1,20 @@
+<turbo-frame id="live_board" target="_top">
+  <% if @tiles.any? %>
+    <div class="grid gap-px overflow-hidden rounded-box border border-base-300 bg-base-300 sm:grid-cols-2 lg:grid-cols-4">
+      <% @tiles.each do |tile| %>
+        <a href="<%= localized_contract_path(locale: I18n.locale, slug: tile.slug) %>" class="bg-base-100 p-5 transition-colors hover:bg-base-200">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <span class="font-semibold"><%= tile.title %></span>
+            <span class="size-2 rounded-full bg-success" aria-hidden="true"></span>
+          </div>
+          <div class="mt-3 text-2xl font-semibold tabular-nums tracking-tight">
+            <%= tile.metric == :spot_price ? number_to_currency(tile.value) : compact_usd(tile.value) %>
+          </div>
+          <div class="mt-1 text-sm text-base-content/70">
+            <%= t("marketing.home.live.#{tile.metric}") %><% if tile.detail %> · <%= t("marketing.home.live.#{tile.metric}_detail", value: tile.metric == :market_cap ? number_to_currency(tile.detail, precision: 4) : compact_usd(tile.detail)) %><% end %>
+          </div>
+        </a>
+      <% end %>
+    </div>
+  <% end %>
+</turbo-frame>

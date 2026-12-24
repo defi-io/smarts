@@ -38,6 +38,36 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{<a href="https://mcp\.smarts\.md/"[^>]*>connect your AI agent</a>}, response.body
   end
 
+  test "home loads the live figures in a lazy frame" do
+    get "/cn"
+    assert_match %r{<turbo-frame id="live_board" src="/cn/live-board"}, response.body
+  end
+
+  test "live board renders each figure and links to its contract" do
+    tile = Marketing::LiveBoard::Tile
+    tiles = [
+      tile.new(slug: "usdc-eth", title: "USDC", metric: :market_cap, value: 46_174_521_086.0, detail: 0.9998),
+      tile.new(slug: "aavev3-pool-eth", title: "Aave V3", metric: :supplied, value: 18.5e9, detail: 7.49e9),
+      tile.new(slug: "univ3-usdc-weth-eth", title: "WETH / USDC", metric: :spot_price, value: 3012.456, detail: nil)
+    ]
+    stub_class_method(Marketing::LiveBoard, :call, -> { tiles }) { get "/cn/live-board" }
+
+    assert_response :success
+    assert_match '<turbo-frame id="live_board"', response.body
+    assert_match %r{href="/cn/usdc-eth"}, response.body
+    assert_match "$46.2B", response.body
+    assert_match "价格 $0.9998", response.body
+    assert_match "已借出 $7.49B", response.body
+    assert_match "$3,012.46", response.body
+    refute_match(/translation missing/i, response.body)
+  end
+
+  test "live board is an empty frame when nothing could be read" do
+    stub_class_method(Marketing::LiveBoard, :call, -> { [] }) { get "/live-board" }
+    assert_response :success
+    refute_match "<a ", response.body
+  end
+
   test "home surfaces a chains entry button" do
     get root_path
 
@@ -228,7 +258,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_match %r{href="/cn/usdc-eth"[^>]*>.*?<div class="mb-1 text-sm text-slate-300">USD Coin</div>}m, response.body
+    assert_match %r{href="/cn/usdc-eth"[^>]*>.*?<span class="block">USD Coin</span>}m, response.body
     assert_match %r{href="/cn/articles"[^>]*>浏览所有文章</a>}, response.body
     assert_match "Circle 发行的受监管美元稳定币，流动性深厚。", response.body
     refute_match "Circle's regulated USD stablecoin", response.body
@@ -248,7 +278,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     # Section header
-    assert_match "Or start from a curated blue chip", response.body
+    assert_match "Start from a curated blue chip", response.body
 
     # All four category headers
     %w[Stablecoins Governance Multi-chain].each do |heading|
@@ -285,7 +315,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
       "cake-bnb" => "PancakeSwap",
       "wpol-polygon" => "Wrapped POL"
     }.each do |slug, subtitle|
-      assert_match %r{href="/#{slug}"[^>]*>.*?<div class="mb-1 text-sm text-slate-300">#{Regexp.escape(subtitle)}</div>}m,
+      assert_match %r{href="/#{slug}"[^>]*>.*?<span class="block">#{Regexp.escape(subtitle)}</span>}m,
                    response.body
     end
   end

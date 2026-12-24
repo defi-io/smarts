@@ -6,7 +6,7 @@
   <div class="collapse-title">
     <div class="font-mono font-medium flex items-center gap-2 flex-wrap">
       <span><%= function_signature_with_params(func) %></span>
-      <span class="badge badge-sm <%= kind == 'view' ? 'badge-info' : 'badge-warning' %>"><%= func["stateMutability"] %></span>
+      <span class="badge badge-sm <%= kind == 'view' ? 'badge-ghost' : 'badge-soft badge-warning' %>"><%= func["stateMutability"] %></span>
       <% if local_assigns[:live_result] %>
         <%= render_live_result(local_assigns[:live_result], func) %>
       <% end %>
