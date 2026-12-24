@@ -93,6 +93,21 @@
       th_compare_with: "對比"
 
   adapters:
+    vault:
+      timelock: "變更時間鎖"
+      timelock_value: "%{hours} 小時"
+      error: "無法讀取金庫狀態："
+      total_assets: "總資產"
+      tvl: "TVL"
+      share_price: "1 %{share} 可兌換"
+      fee: "績效費"
+      asset: "底層資產："
+      markets_heading: "存款借給了哪些市場"
+      collateral: "抵押品"
+      supplied: "借出（%{asset}）"
+      share: "占金庫"
+      utilization: "利用率"
+      idle: "閒置"
     erc20:
       error: "無法讀取代幣狀態："
       issued_by: "發行方"

@@ -28,6 +28,8 @@ module AdminRisk
       { name: "paused",          key: "paused",          label: "Paused",          type: "bool" },
       { name: "deprecated",      key: "deprecated",      label: "Deprecated",      type: "bool" },
       { name: "owner",           key: "owner",           label: "Owner",           type: "address" },
+      { name: "curator",         key: "curator",         label: "Curator",         type: "address" },
+      { name: "guardian",        key: "guardian",        label: "Guardian",        type: "address" },
       { name: "admin",           key: "admin",           label: "Admin",           type: "address" },
       { name: "implementation",  key: "implementation",  label: "Implementation",  type: "address" },
       { name: "masterMinter",    key: "master_minter",   label: "Master minter",   type: "address" },

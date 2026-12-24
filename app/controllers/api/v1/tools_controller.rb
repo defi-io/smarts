@@ -29,6 +29,7 @@ module Api
         "get_recent_events"        => GetRecentEventsTool,
         "get_stablecoin_supply"    => GetStablecoinSupplyTool,
         "get_uniswap_v3_pool"      => GetUniswapV3PoolTool,
+        "get_vault"                => GetVaultTool,
         "get_yield_pools"          => GetYieldPoolsTool,
         "inspect_address"          => InspectAddressTool,
         "quote_uniswap_v3_swap"    => QuoteUniswapV3SwapTool,
