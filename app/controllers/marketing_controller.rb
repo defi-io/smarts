@@ -125,6 +125,13 @@ class MarketingController < ApplicationController
     expires_in 6.hours, public: true
   end
 
+  # Lazy-loaded frame on the homepage, so its RPC reads never delay the page.
+  def live_board
+    @tiles = Marketing::LiveBoard.call
+    expires_in 1.minute, public: true
+    render layout: false
+  end
+
   def sitemap
     @sitemap = Marketing::SitemapBuilder.call(contract_limit: 50)
     expires_in 12.hours, public: true

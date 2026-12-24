@@ -162,7 +162,7 @@ class ContractsHelperTest < ActionView::TestCase
   end
 
   test "ai_badge renders only when source is ai" do
-    assert_includes ai_badge("ai").to_s, "✨ AI"
+    assert_includes ai_badge("ai").to_s, "AI"
     assert_nil ai_badge("real")
     assert_nil ai_badge(nil)
   end
@@ -488,10 +488,10 @@ class ContractsHelperTest < ActionView::TestCase
 
   test "admin_risk_badge_class maps each flag to its DaisyUI semantic class" do
     assert_equal "badge-warning", admin_risk_badge_class("upgradeable")
-    assert_equal "badge-info",    admin_risk_badge_class("mintable")
-    assert_equal "badge-error",   admin_risk_badge_class("pausable")
-    assert_equal "badge-error",   admin_risk_badge_class("blacklistable")
-    assert_equal "badge-error",   admin_risk_badge_class("freezable")
+    assert_equal "badge-soft badge-warning", admin_risk_badge_class("mintable")
+    assert_equal "badge-soft badge-error", admin_risk_badge_class("pausable")
+    assert_equal "badge-soft badge-error", admin_risk_badge_class("blacklistable")
+    assert_equal "badge-soft badge-error", admin_risk_badge_class("freezable")
     assert_equal "badge-outline", admin_risk_badge_class("ownable")
     assert_equal "badge-outline", admin_risk_badge_class("role_based")
     assert_equal "badge-outline", admin_risk_badge_class("unknown_capability")
@@ -527,5 +527,13 @@ class ContractsHelperTest < ActionView::TestCase
     assert_equal "4.73%", rate_pct(0.0473)
     assert_equal "0.00%", rate_pct(0.0)
     assert_equal "—", rate_pct(nil)
+  end
+
+  test "partition_constants puts ALL_CAPS getters after state getters" do
+    functions = %w[DOMAIN_SEPARATOR name MINTER totalSupply].map { |name| { "name" => name } }
+    state, constants = partition_constants(functions)
+
+    assert_equal %w[name totalSupply], state.map { |fn| fn["name"] }
+    assert_equal %w[DOMAIN_SEPARATOR MINTER], constants.map { |fn| fn["name"] }
   end
 end

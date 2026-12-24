@@ -1,13 +1,3 @@
-<% content_for :body_class, "overflow-x-hidden bg-slate-950 text-slate-100" %>
-<% content_for :nav_class, "border-b border-white/10 bg-transparent px-3 py-4 sm:px-5" %>
-<% content_for :brand_class, "text-xl font-bold text-white hover:text-slate-200" %>
-<% content_for :hide_secondary_nav, true %>
-<% content_for :nav_link_class, "flex items-center gap-4 text-sm font-medium text-slate-300" %>
-<% content_for :nav_link_item_class, "hover:text-white" %>
-<% content_for :footer_class, "container mx-auto mt-12 border-t border-white/10 px-3 py-8 sm:px-5" %>
-<% content_for :footer_text_class, "text-xs text-slate-400" %>
-<% content_for :footer_link_class, "text-slate-300 underline hover:text-white" %>
-
 <% seo_meta description: @homepage.meta_description %>
 
 <% content_for :head do %>
@@ -19,188 +9,94 @@
   )) %>
 <% end %>
 
-<div class="-mx-3 relative isolate overflow-hidden sm:-mx-5">
-  <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_12%,rgba(56,189,248,0.18),transparent_28%),radial-gradient(circle_at_85%_24%,rgba(16,185,129,0.10),transparent_24%),linear-gradient(180deg,#0b1020_0%,#09101b_46%,#071018_100%)]"></div>
-  <div class="absolute inset-0 -z-10 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:5rem_5rem] opacity-15"></div>
+<div class="mx-auto max-w-6xl">
+  <section class="mx-auto max-w-3xl pb-14 pt-16 text-center sm:pt-24">
+    <h1 class="text-balance text-4xl font-semibold tracking-tight sm:text-6xl"><%= t('marketing.home.badge') %></h1>
+    <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-base-content/70"><%= t('marketing.home.description') %></p>
 
-  <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 pb-12 pt-10 sm:px-8 lg:px-10">
-    <section class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-      <div class="max-w-3xl">
-        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/20 bg-sky-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-sky-200">
-          <%= t('marketing.home.badge') %>
-        </div>
-
-        <h1 class="text-5xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl">
-          <span class="block">smarts<span class="text-slate-400 font-normal">.md</span></span>
-          <span class="mt-4 block max-w-2xl text-2xl font-semibold leading-tight text-slate-200 sm:text-3xl lg:text-4xl">
-            <%= t('marketing.home.subtitle') %>
-          </span>
-        </h1>
-
-        <p class="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
-          <%= t('marketing.home.description') %>
-        </p>
-
-        <div class="mt-8 flex flex-wrap gap-3 text-sm text-slate-300">
-          <span class="rounded-full border border-white/10 bg-white/5 px-4 py-2"><%= @homepage.top_contract_slugs.length %> <%= t('marketing.home.stat_curated') %></span>
-          <span class="rounded-full border border-white/10 bg-white/5 px-4 py-2"><%= Chain.labels.length %> <%= t('marketing.home.stat_chains') %></span>
-          <span class="rounded-full border border-white/10 bg-white/5 px-4 py-2">MCP + OpenAPI + AI Plugin</span>
-        </div>
-
-        <div class="mt-10 rounded-3xl border border-white/10 bg-white/5 p-4 shadow-2xl shadow-slate-950/40 backdrop-blur">
-          <%= form_with url: "/", method: :get, local: true, data: { controller: "contract-search" }, class: "grid gap-3" do %>
-            <div class="grid gap-3 sm:grid-cols-[auto_1fr_auto]">
-              <select
-                name="chain"
-                data-contract-search-target="chainSelect"
-                class="rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-4 text-base text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40 cursor-pointer"
-              >
-                <% Chain.labels.each do |chain_slug, chain_name| %>
-                  <option value="<%= chain_slug %>" <%= 'selected' if chain_slug == 'eth' %>><%= chain_name %></option>
-                <% end %>
-              </select>
-              <input
-                type="text"
-                data-contract-search-target="addressInput"
-                placeholder="0x1f98..."
-                class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-5 py-4 text-base text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
-                required
-                pattern="0x[0-9a-fA-F]{40}"
-                title="Enter a 40-character hex address (e.g. 0x1f98...)"
-              >
-              <button
-                type="submit"
-                data-action="click->contract-search#submit"
-                class="rounded-2xl bg-sky-400 px-8 py-4 text-base font-semibold text-slate-950 transition-colors hover:bg-sky-300 cursor-pointer"
-              >
-                <%= t('marketing.home.go') %>
-              </button>
-            </div>
-            <p class="text-xs text-slate-400"><%= t('marketing.home.search_helper') %></p>
+    <%= form_with url: "/", method: :get, local: true, data: { controller: "contract-search" }, class: "mt-10" do %>
+      <div class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg shadow-base-content/5 focus-within:border-primary sm:flex-row">
+        <select name="chain" data-contract-search-target="chainSelect" aria-label="<%= t('nav.chains') %>"
+                class="cursor-pointer rounded-field bg-base-200 px-3 py-3 text-base focus:outline-2 focus:outline-primary">
+          <% Chain.labels.each do |chain_slug, chain_name| %>
+            <option value="<%= chain_slug %>" <%= 'selected' if chain_slug == 'eth' %>><%= chain_name %></option>
           <% end %>
-        </div>
-
-        <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-400">
-          <span><%= t('marketing.home.or') %></span>
-          <a href="https://mcp.smarts.md/" class="font-semibold text-sky-300 underline decoration-sky-400/50 underline-offset-4 hover:text-sky-200"><%= t('marketing.home.connect_ai') %></a>
-          <span><%= t('marketing.home.via_mcp') %></span>
-        </div>
-
-        <div class="mt-6">
-          <a href="<%= public_chains_index_path %>"
-             class="inline-flex items-center gap-2 rounded-2xl border border-sky-400/25 bg-sky-400/10 px-5 py-3 text-sm font-semibold text-sky-100 transition-colors hover:border-sky-300/40 hover:bg-sky-400/15 hover:text-white">
-            <span><%= t('marketing.home.browse_chains') %></span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
+        </select>
+        <input type="text" data-contract-search-target="addressInput" placeholder="0x1f98..." aria-label="<%= t('marketing.home.address_label') %>"
+               class="min-w-0 flex-1 rounded-field bg-transparent px-3 py-3 font-mono text-base placeholder:text-base-content/50 focus:outline-none"
+               required pattern="0x[0-9a-fA-F]{40}" title="Enter a 40-character hex address (e.g. 0x1f98...)">
+        <button type="submit" data-action="click->contract-search#submit" class="btn btn-primary h-auto px-7 py-3 text-base"><%= t('marketing.home.go') %></button>
       </div>
+    <% end %>
 
-      <div class="grid gap-4">
-        <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl shadow-slate-950/30 backdrop-blur">
-          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400"><%= t('marketing.home.discovery_surfaces') %></p>
-          <div class="mt-4 grid gap-3 sm:grid-cols-2">
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p class="text-2xl font-black text-white">Top 50</p>
-              <p class="mt-1 text-sm text-slate-400"><%= t('marketing.home.canonical_urls') %></p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p class="text-2xl font-black text-white">JSON-LD</p>
-              <p class="mt-1 text-sm text-slate-400"><%= t('marketing.home.structured_data') %></p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p class="text-2xl font-black text-white">MCP</p>
-              <p class="mt-1 text-sm text-slate-400"><%= t('marketing.home.ai_tools') %></p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p class="text-2xl font-black text-white">OpenAPI</p>
-              <p class="mt-1 text-sm text-slate-400"><%= t('marketing.home.rest_api') %></p>
-            </div>
-          </div>
-        </div>
+    <p class="mt-5 text-sm text-base-content/70">
+      <%= t('marketing.home.or') %>
+      <a href="https://mcp.smarts.md/" class="font-medium text-primary underline-offset-4 hover:underline"><%= t('marketing.home.connect_ai') %></a>
+      <%= t('marketing.home.via_mcp') %>
+    </p>
+  </section>
 
-        <div class="rounded-3xl border border-emerald-400/20 bg-emerald-400/10 p-6 shadow-[0_0_0_1px_rgba(16,185,129,0.04)]">
-          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-200"><%= t('marketing.home.what_you_get') %></p>
-          <ul class="mt-4 space-y-2 text-sm leading-6 text-emerald-50/90">
-            <li>• <%= t('marketing.home.benefit_1') %></li>
-            <li>• <%= t('marketing.home.benefit_2') %></li>
-            <li>• <%= t('marketing.home.benefit_3') %></li>
-          </ul>
-        </div>
+  <turbo-frame id="live_board" src="<%= live_board_path(locale: Article.route_locale_for(I18n.locale.to_s)) %>" target="_top">
+    <div class="skeleton h-32 w-full"></div>
+  </turbo-frame>
+
+  <section class="mt-20 grid gap-x-12 gap-y-8 md:grid-cols-3">
+    <% %w[state control agent].each do |key| %>
+      <div>
+        <h2 class="text-lg font-semibold"><%= t("marketing.home.points.#{key}.title") %></h2>
+        <p class="mt-2 leading-7 text-base-content/70"><%= t("marketing.home.points.#{key}.body") %></p>
       </div>
-    </section>
+    <% end %>
+  </section>
 
-    <section class="mt-16">
-      <div class="mb-6 text-center">
-        <div class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
-          <%= t('marketing.home.curated_cta') %>
-        </div>
-      </div>
+  <section class="mt-20">
+    <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+      <h2 class="text-2xl font-semibold tracking-tight"><%= t('marketing.home.curated_cta') %></h2>
+      <a href="<%= public_chains_index_path %>" class="text-sm font-medium text-primary underline-offset-4 hover:underline"><%= t('marketing.home.browse_chains') %> →</a>
+    </div>
 
+    <div class="grid gap-x-12 gap-y-10 lg:grid-cols-2">
       <% @homepage.featured_groups.each do |category, items| %>
-        <div class="mb-10">
-          <% category_key = category.parameterize(separator: "_") %>
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
-            <%= t("marketing.home.featured_categories.#{category_key}", default: category) %>
-          </h2>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <h3 class="mb-2 text-sm font-medium text-base-content/70">
+            <%= t("marketing.home.featured_categories.#{category.parameterize(separator: "_")}", default: category) %>
+          </h3>
+          <ul class="divide-y divide-base-300 border-y border-base-300">
             <% items.each do |item| %>
               <% slug = ContractSlugResolver.for(item[:chain], item[:address]) %>
               <% featured_key = slug.to_s.tr("-", "_") %>
-              <% item_name = t("marketing.home.featured.#{featured_key}.name", default: item[:display_name].presence || item[:name]) %>
-              <% item_blurb = t("marketing.home.featured.#{featured_key}.blurb", default: item[:blurb]) %>
-              <a href="<%= localized_contract_path(locale: I18n.locale, slug: slug, chain_slug: item[:chain], address: item[:address]) %>"
-                 class="group block rounded-2xl border border-white/10 bg-slate-900/65 p-4 transition-all hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-slate-900/90">
-                <div class="mb-1 flex items-baseline justify-between gap-2">
-                  <span class="text-lg font-bold text-white transition-colors group-hover:text-sky-300"><%= item[:symbol] %></span>
-                  <span class="font-mono text-[10px] uppercase tracking-[0.3em] text-slate-500">
-                    <%= Chain.labels[item[:chain]] || item[:chain] %>
+              <li>
+                <a href="<%= localized_contract_path(locale: I18n.locale, slug: slug, chain_slug: item[:chain], address: item[:address]) %>"
+                   class="group flex items-baseline gap-4 py-3">
+                  <span class="w-28 shrink-0 font-semibold group-hover:text-primary"><%= item[:symbol] %></span>
+                  <span class="min-w-0 flex-1 text-sm">
+                    <span class="block"><%= t("marketing.home.featured.#{featured_key}.name", default: item[:display_name].presence || item[:name]) %></span>
+                    <span class="block text-base-content/70"><%= t("marketing.home.featured.#{featured_key}.blurb", default: item[:blurb]) %></span>
                   </span>
-                </div>
-                <div class="mb-1 text-sm text-slate-300"><%= item_name %></div>
-                <div class="text-xs leading-6 text-slate-500"><%= item_blurb %></div>
-              </a>
+                  <span class="hidden shrink-0 text-xs text-base-content/70 sm:block"><%= Chain.labels[item[:chain]] || item[:chain] %></span>
+                </a>
+              </li>
             <% end %>
-          </div>
+          </ul>
         </div>
       <% end %>
+    </div>
+  </section>
+
+  <% if @homepage.recent_articles.any? %>
+    <section class="mt-20">
+      <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 class="text-2xl font-semibold tracking-tight"><%= t('marketing.home.latest_articles') %></h2>
+        <%= link_to t('marketing.home.browse_all'), localized_articles_index_path, class: "text-sm font-medium text-primary underline-offset-4 hover:underline" %>
+      </div>
+      <div class="grid gap-8 md:grid-cols-3">
+        <% @homepage.recent_articles.each do |article| %>
+          <a href="<%= article.public_path(I18n.locale.to_s) %>" class="group block">
+            <h3 class="font-semibold leading-snug group-hover:text-primary"><%= article.title_for(I18n.locale.to_s) %></h3>
+            <p class="mt-2 line-clamp-3 text-sm leading-6 text-base-content/70"><%= article.summary_for(I18n.locale.to_s) %></p>
+          </a>
+        <% end %>
+      </div>
     </section>
-
-    <% if @homepage.recent_articles.any? %>
-      <section class="mt-6 border-t border-white/10 pt-12">
-        <div class="mb-6 text-center">
-          <div class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
-            <%= t('marketing.home.latest_articles') %>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <% @homepage.recent_articles.each do |article| %>
-            <% article_locale = I18n.locale.to_s %>
-            <% title = article.title_for(article_locale) %>
-            <% summary = article.summary_for(article_locale) %>
-            <% article_url = article.public_path(article_locale) %>
-            <a href="<%= article_url %>"
-               class="group block rounded-2xl border border-white/10 bg-slate-900/65 p-5 transition-all hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-slate-900/90">
-              <div class="mb-2 flex items-baseline justify-between gap-2">
-                <span class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500"><%= article.category %></span>
-                <% if article.published_at.present? %>
-                  <time datetime="<%= article.published_at.utc.iso8601 %>" class="text-[10px] text-slate-600">
-                    <%= article.published_at.to_date.to_fs(:short) %>
-                  </time>
-                <% end %>
-              </div>
-              <h3 class="mb-2 text-base font-bold text-white transition-colors group-hover:text-sky-300"><%= title %></h3>
-              <% if summary.present? %>
-                <p class="text-xs leading-6 text-slate-400"><%= summary %></p>
-              <% end %>
-            </a>
-          <% end %>
-        </div>
-
-        <div class="mt-8 text-center">
-          <%= link_to t('marketing.home.browse_all'), localized_articles_index_path, class: "text-sm font-semibold text-sky-300 underline decoration-sky-400/50 underline-offset-4 hover:text-sky-200" %>
-        </div>
-      </section>
-    <% end %>
-  </div>
+  <% end %>
 </div>

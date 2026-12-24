@@ -1,2 +1,69 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+/* One neutral surface and one accent. Pages use the semantic names (base-*,
+   primary, …) and never raw gray/slate shades, so dark mode needs no extra
+   classes. It follows the system setting. */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97.8% 0.003 265);
+  --color-base-300: oklch(92.5% 0.006 265);
+  --color-base-content: oklch(21% 0.02 265);
+  --color-primary: oklch(53% 0.23 264);
+  --color-primary-content: oklch(99% 0.005 264);
+  --color-secondary: oklch(45% 0.03 265);
+  --color-secondary-content: oklch(99% 0 0);
+  --color-accent: oklch(53% 0.23 264);
+  --color-accent-content: oklch(99% 0.005 264);
+  --color-neutral: oklch(21% 0.02 265);
+  --color-neutral-content: oklch(98% 0.003 265);
+  --color-info: oklch(50% 0.13 245);
+  --color-info-content: oklch(99% 0.005 245);
+  --color-success: oklch(50% 0.13 155);
+  --color-success-content: oklch(99% 0.005 155);
+  --color-warning: oklch(52% 0.12 65);
+  --color-warning-content: oklch(99% 0.01 80);
+  --color-error: oklch(55% 0.2 25);
+  --color-error-content: oklch(99% 0.005 25);
+  --radius-selector: 0.375rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(18% 0.012 265);
+  --color-base-200: oklch(22% 0.014 265);
+  --color-base-300: oklch(31% 0.016 265);
+  --color-base-content: oklch(94% 0.006 265);
+  --color-primary: oklch(72% 0.15 262);
+  --color-primary-content: oklch(18% 0.03 262);
+  --color-secondary: oklch(78% 0.02 265);
+  --color-secondary-content: oklch(20% 0.02 265);
+  --color-accent: oklch(72% 0.15 262);
+  --color-accent-content: oklch(18% 0.03 262);
+  --color-neutral: oklch(94% 0.006 265);
+  --color-neutral-content: oklch(20% 0.015 265);
+  --color-info: oklch(76% 0.11 240);
+  --color-info-content: oklch(20% 0.04 240);
+  --color-success: oklch(78% 0.14 155);
+  --color-success-content: oklch(20% 0.05 155);
+  --color-warning: oklch(82% 0.13 80);
+  --color-warning-content: oklch(25% 0.06 70);
+  --color-error: oklch(72% 0.16 22);
+  --color-error-content: oklch(20% 0.05 22);
+  --radius-selector: 0.375rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
