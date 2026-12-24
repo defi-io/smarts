@@ -36,6 +36,9 @@ gem "solid_cable"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# Ruby's bundled psych has open security advisories, and no other gem pulls in a newer one
+gem "psych", ">= 5.5.4"
+
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", require: false
 
