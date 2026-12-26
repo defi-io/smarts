@@ -66,6 +66,7 @@
                     </a>
                   <% end %>
                   <%= link_to t('contracts.admin_risk.view_on_smarts'), contract_path(chain: @chain.slug, address: addr),
+                        rel: "nofollow",
                         class: "text-xs opacity-70 hover:opacity-100 hover:text-primary",
                         title: "View on smarts.md (if verified)" %>
                 <% end %>

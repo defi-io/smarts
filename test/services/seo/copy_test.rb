@@ -20,7 +20,7 @@ class Seo::CopyTest < ActiveSupport::TestCase
       contract_name: "USD Coin",
       chain_name: "Ethereum",
       classification: classification,
-      address: "0xa0b8"
+      address: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
     )
     generic = Seo::Copy.contract(
       contract_name: "Thing",
@@ -29,7 +29,13 @@ class Seo::CopyTest < ActiveSupport::TestCase
       address: "0xabc"
     )
 
-    assert_match "USD Coin (ERC-20 Token)", with_classification
-    assert_match "Thing at 0xabc on Ethereum", generic
+    assert_match "USD Coin (ERC-20 Token) contract address on Ethereum: 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.", with_classification
+    assert_match "Thing contract address on Ethereum: 0xabc.", generic
+  end
+
+  test "contract title leads with the contract-address keyword and shortens the address" do
+    assert_equal "USDC Contract Address on Ethereum (0xa0b8…eb48)",
+      Seo::Copy.contract_title(contract_name: "USDC", chain_name: "Ethereum", address: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48")
+    assert_equal "Thing Contract Address on Base", Seo::Copy.contract_title(contract_name: "Thing", chain_name: "Base")
   end
 end

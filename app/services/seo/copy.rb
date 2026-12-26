@@ -13,13 +13,27 @@ module Seo
         "Live docs for every smart contract. Start with #{list} across Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood Chain, and Arc, or connect your AI agent to query verified on-chain state."
       end
 
+      # Title for a contract page. People search "<token> contract address <chain>"
+      # or paste the address itself, so both go in the title; the layout adds " | smarts.md".
+      def contract_title(contract_name:, chain_name:, address: nil)
+        short = short_address(address)
+        base = "#{contract_name} Contract Address on #{chain_name}"
+        short ? "#{base} (#{short})" : base
+      end
+
+      # `address` is the full 0x address: pasted-address queries match it in the snippet.
       def contract(contract_name:, chain_name:, classification: nil, address: nil)
-        suffix = address.present? ? " at #{address}" : ""
-        if classification&.display_name.present?
-          "Live on-chain docs for #{contract_name} (#{classification.display_name}) on #{chain_name}#{suffix}. Supply, admin controls, live state, and source - read straight from the chain."
-        else
-          "Live on-chain docs for #{contract_name}#{suffix} on #{chain_name}. View functions, admin controls, source code - current from the chain."
-        end
+        suffix = address.present? ? ": #{address}" : ""
+        kind = classification&.display_name.present? ? " (#{classification.display_name})" : ""
+        "#{contract_name}#{kind} contract address on #{chain_name}#{suffix}. Verified source and ABI, admin controls, live on-chain state and recent events, read straight from the chain."
+      end
+
+      private
+
+      def short_address(address)
+        return nil unless address.to_s.match?(/\A0x\h{40}\z/)
+
+        "#{address[0, 6]}…#{address[-4, 4]}"
       end
     end
   end

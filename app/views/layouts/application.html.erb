@@ -11,7 +11,12 @@
     <meta name="turbo-refresh-method" content="morph">
     <meta name="turbo-refresh-scroll" content="preserve">
 
-    <% if @canonical_slug %>
+    <%# A page that declares its own canonical (seo_meta canonical:) wins, so /cn/usdc-eth
+        points at itself and matches its hreflang entry instead of canonicalizing to /usdc-eth.
+        Contracts without a catalog slug get their lowercase chain/address path this way too. %>
+    <% if content_for?(:canonical_url) %>
+      <link rel="canonical" href="<%= content_for(:canonical_url) %>">
+    <% elsif @canonical_slug %>
       <link rel="canonical" href="<%= request.protocol %><%= request.host_with_port %>/<%= @canonical_slug %>">
     <% end %>
 

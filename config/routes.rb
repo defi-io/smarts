@@ -116,6 +116,19 @@ Rails.application.routes.draw do
     get ":chain/:address(/*island)", to: to_chains, constraints: { chain: retired_chain, address: /0x[0-9a-fA-F]{40}/ }
   end
 
+  chain_alias = Regexp.union(Chain::SLUG_ALIASES.keys)
+  to_real_chain = redirect do |params, _request|
+    tail = params[:island].present? ? "/#{params[:island]}" : ""
+    ext = params[:format].present? ? ".#{params[:format]}" : ""
+    [ "", params[:locale], Chain::SLUG_ALIASES.fetch(params[:chain]), "#{params[:address].downcase}#{ext}#{tail}" ].compact.join("/")
+  end
+  scope "(:locale)", constraints: { locale: locale_prefix } do
+    get ":chain/:address(.:format)", to: to_real_chain,
+      constraints: { chain: chain_alias, address: /0x[0-9a-fA-F]{40}/, format: /html|md/ }
+    get ":chain/:address/*island", to: to_real_chain,
+      constraints: { chain: chain_alias, address: /0x[0-9a-fA-F]{40}/ }
+  end
+
   get ":locale/chains/:slug(.:format)", to: "chains#show", as: :localized_chain,
     constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys), slug: /[a-z0-9-]+/, format: /html|md/ }
   get "chains/:slug(.:format)", to: "chains#show", as: :chain,

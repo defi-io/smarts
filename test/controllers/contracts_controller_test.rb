@@ -263,12 +263,64 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{<link rel="canonical" href=".*/uni-eth">}, response.body
   end
 
-  test "non-slug contract page does NOT emit canonical link tag" do
+  test "non-slug contract page canonicalizes to its lowercase chain/address path" do
     contract = contracts(:uni_token)
     # fixture address (0x1111...) is not in the slug map
     get contract_path(chain: "eth", address: contract.address)
     assert_response :success
-    refute_match %r{rel="canonical"}, response.body
+    assert_select "link[rel=canonical]", count: 1
+    assert_select "link[rel=canonical][href=?]", "https://smarts.md/eth/#{contract.address}"
+  end
+
+  test "checksum-case address URL of a non-slug contract canonicalizes to the lowercase path" do
+    contract = contracts(:uni_token)
+    get "/eth/#{contract.address.upcase.sub('0X', '0x')}"
+    assert_response :success
+    assert_select "link[rel=canonical][href=?]", "https://smarts.md/eth/#{contract.address}"
+  end
+
+  test "localized slug page canonicalizes to itself, matching its hreflang entry" do
+    contract = contracts(:uni_token)
+    contract.update!(address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984")
+    get "/cn/uni-eth"
+    assert_response :success
+    assert_select "link[rel=canonical]", count: 1
+    assert_select "link[rel=canonical][href=?]", "https://smarts.md/cn/uni-eth"
+    assert_select "link[rel=alternate][hreflang=en][href=?]", "https://smarts.md/uni-eth"
+  end
+
+  test "contract page title carries the contract-address keyword and the short address" do
+    contract = contracts(:uni_token)
+    contract.update!(address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984")
+    get "/uni-eth"
+    assert_select "title", "Uni Contract Address on Ethereum (0x1f98…f984) | smarts.md"
+  end
+
+  test "chain aliases such as /bsc/<address> 301 to the real chain slug, lowercased" do
+    get "/bsc/0xBB4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"
+    assert_redirected_to "/bnb/0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
+    assert_equal 301, response.status
+
+    get "/ethereum/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.md"
+    assert_redirected_to "/eth/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.md"
+
+    get "/cn/bsc/0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
+    assert_redirected_to "/cn/bnb/0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
+  end
+
+  test "unverified address page is noindex" do
+    stub_request(:get, /api\.etherscan\.io.*getsourcecode/).to_return(
+      status: 200,
+      body: { "status" => "1", "message" => "OK", "result" => [ { "ABI" => "Contract source code not verified" } ] }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+    stub_class_method(ChainReader::AddressInspector, :call,
+      ->(**_) { ChainReader::AddressInspector::Result.new(is_contract: false, balance_wei: 0, tx_count: 0, ens_name: nil) }) do
+      get "/eth/0x0000000000000000000000000000000000000002"
+    end
+
+    assert_response :not_found
+    assert_select "meta[name=robots][content=?]", "noindex, follow"
   end
 
   test "docs index links each function list and wraps on narrow screens" do
@@ -286,7 +338,7 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
     get contract_path(chain: "eth", address: contract.address)
 
     assert_response :success
-    assert_match %r{<meta property="og:title" content="Uni on Ethereum — live on-chain contract docs \| smarts.md">}, response.body
+    assert_match %r{<meta property="og:title" content="Uni Contract Address on Ethereum \(0x1111…1111\) \| smarts.md">}, response.body
     assert_match %r{<meta property="og:description"[^>]+Uni}, response.body
     assert_match %r{<meta property="og:type" content="website">}, response.body
     assert_match %r{<meta name="twitter:card" content="summary_large_image">}, response.body
@@ -336,7 +388,7 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_match %r{<meta property="og:description" content="Live on-chain docs for Uni at #{Regexp.escape(contract.display_address)} on Ethereum\.}, response.body
+    assert_match %r{<meta property="og:description" content="Uni contract address on Ethereum: #{contract.address}\.}, response.body
     refute_match %r{<meta property="og:description" content="[^"]*\(ERC-20 Token\)}, response.body
   end
 

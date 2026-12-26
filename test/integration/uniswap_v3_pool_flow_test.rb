@@ -39,8 +39,8 @@ class UniswapV3PoolFlowTest < ActionDispatch::IntegrationTest
             # Shell assertions — display name, SEO meta, structure
             assert_response :success
             assert_select "h1", "USDC/WETH 0.05%"
-            assert_match %r{<title>USDC/WETH 0\.05% on Ethereum — live on-chain contract docs \| smarts.md</title>}, response.body
-            assert_match %r{<meta property="og:title" content="USDC/WETH 0\.05% on Ethereum — live on-chain contract docs \| smarts.md">}, response.body
+            assert_match %r{<title>USDC/WETH 0\.05% Contract Address on Ethereum \(0x88e6…5640\) \| smarts.md</title>}, response.body
+            assert_match %r{<meta property="og:title" content="USDC/WETH 0\.05% Contract Address on Ethereum \(0x88e6…5640\) \| smarts.md">}, response.body
             refute_match "UniswapV3Pool on Ethereum", response.body, "Solidity class name must not leak into the page title/breadcrumb"
 
             # Panel data is in the /live island — fetch it separately

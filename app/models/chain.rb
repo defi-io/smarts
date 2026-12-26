@@ -14,6 +14,16 @@ class Chain < ApplicationRecord
   # redirect to /chains. Their rows stay in the database, so every lookup by
   # slug goes through `supported`; to bring one back, move its slug to
   # DISPLAY_ORDER and add it to db/seeds/chains.rb.
+  # Names people search and paste (bscscan, "bsc/0x..", "ethereum/0x..") that are not
+  # our slugs. /bsc/<address> 301s to /bnb/<address> instead of a 404.
+  SLUG_ALIASES = {
+    "bsc" => "bnb", "binance" => "bnb", "bnb-chain" => "bnb", "bnbchain" => "bnb", "bsc-mainnet" => "bnb",
+    "ethereum" => "eth", "mainnet" => "eth", "ether" => "eth",
+    "arb" => "arbitrum", "arbitrum-one" => "arbitrum",
+    "op" => "optimism", "optimism-mainnet" => "optimism",
+    "matic" => "polygon", "pol" => "polygon", "polygon-pos" => "polygon"
+  }.freeze
+
   RETIRED_SLUGS = %w[
     sepolia hoodi polygon-amoy arbitrum-sepolia linea-sepolia blast-sepolia celo-sepolia fraxtal-hoodi
     moonbeam moonriver moonbase opbnb opbnb-testnet xdc xdc-apothem unichain-sepolia world-sepolia berachain-bepolia

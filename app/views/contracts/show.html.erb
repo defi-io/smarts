@@ -3,12 +3,12 @@
 <%
   contract_name = contract_display_name
   current_contract_path = localized_contract_path(locale: I18n.locale, slug: @canonical_slug, chain_slug: @chain.slug, address: @contract.address)
-  seo_title = "#{contract_name} on #{@chain.name} — live on-chain contract docs"
+  seo_title = Seo::Copy.contract_title(contract_name: contract_name, chain_name: @chain.name, address: @contract.address)
   seo_desc  = Seo::Copy.contract(
     contract_name: contract_name,
     chain_name: @chain.name,
     classification: @classification,
-    address: @contract.display_address
+    address: @contract.address
   )
   seo_canonical = "#{SeoHelper::SITE_URL}#{current_contract_path}"
   seo_meta title: seo_title, description: seo_desc, canonical: seo_canonical
