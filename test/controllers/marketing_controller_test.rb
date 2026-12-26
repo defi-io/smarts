@@ -465,6 +465,62 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_match "Point your AI at smarts.md", response.body
   end
 
+  # The page once hardcoded a dark background under theme-aware text, which made
+  # most of it unreadable in light mode, and covered the site nav with an overlay.
+  test "mcp_docs uses theme colors only and keeps the site nav" do
+    host! "mcp.smarts.md"
+    [ "/", "/cn", "/tw" ].each do |path|
+      get path
+
+      assert_response :success
+      assert_no_match(/bg-neutral|text-neutral-content|text-white|text-gray-|fixed inset-0/, response.body)
+      assert_select "nav a[href='https://smarts.md/']", text: "smarts.md"
+      assert_select "nav [data-controller='locale-switcher']"
+    end
+  end
+
+  test "theme switcher is translated and the saved theme applies before the stylesheets" do
+    { "/" => %w[System Light Dark], "/cn" => %w[跟随系统 浅色 深色], "/tw" => %w[跟隨系統 淺色 深色] }.each do |path, labels|
+      get path
+
+      assert_equal labels, css_select("nav [data-theme-choice]").map { |option| option.text.strip }
+      assert_equal %w[system light dark], css_select("nav [data-theme-choice]").map { |option| option["data-theme-choice"] }
+      assert_operator response.body.index("dataset.theme"), :<, response.body.index('rel="stylesheet"')
+      assert_select "html[data-theme]", false, "pages are publicly cached, so the server must not render a theme"
+    end
+  end
+
+  test "mcp_docs is served in Chinese under a locale prefix on the mcp host" do
+    host! "mcp.smarts.md"
+
+    get "/cn"
+    assert_select "html[lang='zh-CN']"
+    assert_select "h1", text: I18n.t("marketing.mcp.heading", locale: "zh-CN")
+
+    get "/tw"
+    assert_select "html[lang='zh-TW']"
+    assert_select "h1", text: I18n.t("marketing.mcp.heading", locale: "zh-TW")
+  end
+
+  test "locale prefix and brand link on the main host still point at the home page" do
+    host! "smarts.md"
+    get "/cn"
+
+    assert_select "h1", text: I18n.t("marketing.home.badge", locale: "zh-CN")
+    assert_select "nav a[href='/']", text: "smarts.md"
+  end
+
+  test "mcp_docs JSON client snippets are valid and point at the endpoint" do
+    host! "mcp.smarts.md"
+    get "/"
+
+    configs = css_select("pre code").map(&:text).select { |text| text.start_with?("{") }.map { |text| JSON.parse(text) }
+    assert_equal [
+      { "url" => "https://smarts.md/mcp" },
+      { "command" => "npx", "args" => [ "-y", "mcp-remote", "https://smarts.md/mcp" ] }
+    ], configs.map { |config| config.dig("mcpServers", "smarts") }
+  end
+
   # Guards the seo_meta migration from content_for :title. If someone reverts
   # mcp_docs.html.erb to the old `content_for :title, "..."` form, the layout
   # will silently fall back to the site-wide default title (since the layout

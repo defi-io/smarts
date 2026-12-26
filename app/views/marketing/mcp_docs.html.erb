@@ -3,197 +3,145 @@
   description: t('marketing.mcp.seo_description')
 ) %>
 
-<div class="flex flex-col items-center w-full min-h-screen bg-neutral text-neutral-content fixed inset-0 z-50 overflow-auto">
-  <%# ---------- Hero ---------- %>
-  <div class="w-full max-w-4xl px-6 pt-20 pb-10 text-center">
-    <p class="text-xs uppercase tracking-widest text-primary mb-4"><%= t('marketing.mcp.protocol_label') %></p>
-    <h1 class="text-5xl md:text-6xl font-extrabold text-white tracking-tight mb-5">
-      <%= t('marketing.mcp.heading') %>
-    </h1>
-    <p class="text-lg md:text-xl text-neutral-content mb-10 max-w-2xl mx-auto">
-      <%= t('marketing.mcp.description') %>
-    </p>
+<%
+  claude_code_cmd = "claude mcp add --transport http smarts #{@endpoint_url}"
+  other_clients = [
+    {
+      name: "Cursor",
+      path: "~/.cursor/mcp.json",
+      snippet: JSON.pretty_generate(mcpServers: { smarts: { url: @endpoint_url } })
+    },
+    {
+      name: "Claude Desktop",
+      path: "claude_desktop_config.json",
+      snippet: JSON.pretty_generate(mcpServers: { smarts: { command: "npx", args: [ "-y", "mcp-remote", @endpoint_url ] } }),
+      note: t('marketing.mcp.mcp_remote_note_html')
+    },
+    {
+      name: "Codex",
+      path: "~/.codex/config.toml",
+      snippet: %([mcp_servers.smarts]\nurl = "#{@endpoint_url}")
+    },
+    {
+      name: "Windsurf · Cline · others",
+      path: "any MCP client",
+      snippet: @endpoint_url,
+      note: t('marketing.mcp.generic_client_note')
+    }
+  ]
+  copy_class = "btn btn-sm absolute right-2 top-2 border-base-300 bg-base-100 font-medium"
+%>
 
-    <div class="bg-neutral/60 border border-base-300 rounded-xl p-5 inline-flex items-center gap-4 font-mono text-sm md:text-base">
-      <span class="text-base-content/70">→</span>
-      <code class="text-white break-all"><%= @endpoint_url %></code>
-      <button
-        type="button"
-        data-controller="copy"
-        data-copy-text-value="<%= @endpoint_url %>"
-        data-action="click->copy#write"
-        class="text-xs px-3 py-1.5 bg-primary hover:opacity-90 text-primary-content rounded-lg transition-colors"
-        title="<%= t('marketing.mcp.copy_tooltip') %>"
-      ><%= t('marketing.mcp.copy') %></button>
-    </div>
+<div class="mx-auto max-w-6xl">
+  <section class="mx-auto max-w-3xl pb-14 pt-16 text-center sm:pt-24">
+    <p class="mb-4 text-sm font-medium text-primary"><%= t('marketing.mcp.protocol_label') %></p>
+    <h1 class="text-balance text-4xl font-semibold tracking-tight sm:text-6xl"><%= t('marketing.mcp.heading') %></h1>
+    <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-base-content/70"><%= t('marketing.mcp.description') %></p>
 
-    <div class="mt-4">
-      <a href="<%= public_chains_index_path %>" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-base-100 px-4 py-2 text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary">
-        <%= t('marketing.mcp.browse_chains') %>
-      </a>
-    </div>
-  </div>
-
-  <%# ---------- Install ---------- %>
-  <section class="w-full max-w-5xl px-6 pb-14">
-    <h2 class="text-xs uppercase tracking-wider text-base-content/70 mb-4 font-semibold"><%= t('marketing.mcp.quick_install') %></h2>
-
-    <%# Featured: Claude Code one-liner %>
-    <% claude_code_cmd = "claude mcp add --transport http smarts #{@endpoint_url}" %>
-    <div class="mb-4 p-5 md:p-6 bg-base-200 border border-primary/30 rounded-xl">
-      <div class="flex items-baseline justify-between gap-3 mb-3 flex-wrap">
-        <div class="flex items-baseline gap-2">
-          <span class="text-lg font-bold text-white">Claude Code</span>
-          <span class="text-xs text-primary/80"><%= t('marketing.mcp.recommended') %></span>
-        </div>
-        <span class="text-[11px] text-base-content/70 font-mono uppercase tracking-wider"><%= t('marketing.mcp.cli_label') %></span>
-      </div>
-      <div class="relative group">
-        <pre class="bg-neutral border border-base-300 rounded-lg pl-4 pr-24 py-3 text-sm overflow-x-auto"><code class="text-neutral-content font-mono whitespace-pre"><%= claude_code_cmd %></code></pre>
-        <button
-          type="button"
-          data-controller="copy"
-          data-copy-text-value="<%= claude_code_cmd %>"
-          data-action="click->copy#write"
-          class="absolute top-2 right-2 text-xs px-2.5 py-1 bg-neutral/80 hover:opacity-90 text-neutral-content hover:text-white rounded-md transition-colors border border-base-300"
-        ><%= t('marketing.mcp.copy') %></button>
-      </div>
-    </div>
-
-    <%# Other clients — uniform 2×2 grid %>
-    <%
-      other_clients = [
-        {
-          name: "Cursor",
-          path: "~/.cursor/mcp.json",
-          lang: "json",
-          pre_class: "md:h-[140px]",
-          snippet: %({ "mcpServers": { "smarts": { "url": "#{@endpoint_url}" } } }),
-        },
-        {
-          name: "Codex",
-          path: "~/.codex/config.toml",
-          lang: "toml",
-          pre_class: "md:h-[140px]",
-          snippet: <<~TOML.strip
-            [mcp_servers.smarts]
-            url = "#{@endpoint_url}"
-          TOML
-        },
-        {
-          name: "Claude Desktop",
-          path: "claude_desktop_config.json",
-          lang: "json",
-          pre_class: "md:h-[180px]",
-          snippet: %({ "mcpServers": { "smarts": { "command": "npx", "args": ["-y", "mcp-remote", "#{@endpoint_url}"] } } }),
-          note: t('marketing.mcp.mcp_remote_note_html')
-        },
-        {
-          name: "Windsurf · Cline · others",
-          path: "any MCP client",
-          lang: "url",
-          pre_class: "md:h-[140px]",
-          snippet: @endpoint_url,
-          note: t('marketing.mcp.generic_client_note')
-        }
-      ]
-    %>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-      <% other_clients.each do |client| %>
-        <div class="p-5 bg-neutral/60 border border-base-300 rounded-xl hover:border-primary transition-colors md:h-[240px] md:flex md:flex-col">
-          <div class="flex items-baseline justify-between gap-2 mb-3">
-            <span class="text-base font-bold text-white"><%= client[:name] %></span>
-            <span class="text-[11px] text-base-content/70 font-mono truncate" title="<%= t('marketing.mcp.config_path_label') %>"><%= client[:path] %></span>
-          </div>
-          <div class="relative flex-1">
-            <pre class="bg-neutral border border-base-300 rounded-md pl-3 pr-16 py-2.5 text-xs overflow-x-auto leading-relaxed <%= client[:pre_class] %>"><code class="text-neutral-content font-mono whitespace-pre"><%= client[:snippet] %></code></pre>
-            <button
-              type="button"
+    <div class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg shadow-base-content/5">
+      <code class="min-w-0 flex-1 break-all px-3 text-left font-mono text-base"><%= @endpoint_url %></code>
+      <button type="button"
               data-controller="copy"
-              data-copy-text-value="<%= client[:snippet] %>"
+              data-copy-text-value="<%= @endpoint_url %>"
               data-action="click->copy#write"
-              class="absolute top-1.5 right-1.5 text-[11px] px-2 py-0.5 bg-neutral/80 hover:opacity-90 text-neutral-content hover:text-white rounded transition-colors border border-base-300"
-            ><%= t('marketing.mcp.copy') %></button>
+              class="btn btn-primary h-auto px-6 py-3 text-base"
+              title="<%= t('marketing.mcp.copy_tooltip') %>"><%= t('marketing.mcp.copy') %></button>
+    </div>
+
+    <p class="mt-5 text-sm">
+      <a href="<%= public_chains_index_path %>" class="font-medium text-primary underline-offset-4 hover:underline"><%= t('marketing.mcp.browse_chains') %></a>
+    </p>
+  </section>
+
+  <section>
+    <h2 class="mb-6 text-2xl font-semibold tracking-tight"><%= t('marketing.mcp.quick_install') %></h2>
+
+    <div class="rounded-box border border-primary/40 p-5 sm:p-6">
+      <div class="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h3 class="text-lg font-semibold">Claude Code</h3>
+        <span class="text-sm text-primary"><%= t('marketing.mcp.recommended') %></span>
+      </div>
+      <div class="relative">
+        <pre class="whitespace-pre-wrap rounded-field bg-base-200 py-3.5 pl-4 pr-24 text-sm leading-6 [overflow-wrap:anywhere]"><code class="font-mono"><%= claude_code_cmd %></code></pre>
+        <button type="button"
+                data-controller="copy"
+                data-copy-text-value="<%= claude_code_cmd %>"
+                data-action="click->copy#write"
+                class="<%= copy_class %>"><%= t('marketing.mcp.copy') %></button>
+      </div>
+    </div>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <% other_clients.each do |client| %>
+        <div class="flex min-w-0 flex-col rounded-box border border-base-300 p-5 sm:p-6">
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h3 class="font-semibold"><%= client[:name] %></h3>
+            <span class="font-mono text-xs text-base-content/70" title="<%= t('marketing.mcp.config_path_label') %>"><%= client[:path] %></span>
+          </div>
+          <div class="relative flex flex-1 flex-col">
+            <%# The first code line stays on the <pre> line: whitespace is preserved inside. %>
+            <pre class="flex-1 overflow-x-auto rounded-field bg-base-200 py-3.5 pl-4 pr-20 text-sm leading-6"><code class="font-mono"><%= client[:snippet] %></code></pre>
+            <button type="button"
+                    data-controller="copy"
+                    data-copy-text-value="<%= client[:snippet] %>"
+                    data-action="click->copy#write"
+                    class="<%= copy_class %>"><%= t('marketing.mcp.copy') %></button>
           </div>
           <% if client[:note] %>
-            <p class="text-xs text-base-content/70 mt-3 leading-snug"><%= client[:note].html_safe %></p>
+            <p class="mt-3 text-sm leading-6 text-base-content/70"><%= client[:note].html_safe %></p>
           <% end %>
         </div>
       <% end %>
     </div>
   </section>
 
-  <%# ---------- Example queries ---------- %>
-  <section class="w-full max-w-5xl px-6 pb-14">
-    <h2 class="text-xs uppercase tracking-wider text-base-content/70 mb-4 font-semibold"><%= t('marketing.mcp.ask_your_ai') %></h2>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+  <section class="mt-20">
+    <h2 class="mb-6 text-2xl font-semibold tracking-tight"><%= t('marketing.mcp.ask_your_ai') %></h2>
+    <ul class="grid gap-x-12 border-t border-base-300 md:grid-cols-2">
       <% @example_queries.each do |ex| %>
-        <div class="p-4 bg-neutral/60 border border-base-300 rounded-xl">
-          <p class="text-sm text-neutral-content italic leading-snug mb-2 break-words [overflow-wrap:anywhere]">“<%= ex[:q] %>”</p>
-          <p class="text-xs text-base-content/70 font-mono">→ <%= ex[:tool] %></p>
-        </div>
+        <li class="min-w-0 border-b border-base-300 py-4">
+          <p class="leading-6 [overflow-wrap:anywhere]"><%= ex[:q] %></p>
+          <p class="mt-1 font-mono text-xs text-base-content/70"><%= ex[:tool] %></p>
+        </li>
       <% end %>
-    </div>
+    </ul>
   </section>
 
-  <%# ---------- On-chain native positioning ---------- %>
-  <section class="w-full max-w-5xl px-6 pb-14">
-    <h2 class="text-xs uppercase tracking-wider text-base-content/70 mb-4 font-semibold"><%= t('marketing.mcp.onchain_native') %></h2>
-
-    <div class="p-5 bg-neutral/60 border border-base-300 rounded-xl">
-      <p class="text-sm text-neutral-content leading-relaxed max-w-3xl">
-        <%= t('marketing.mcp.onchain_description') %>
-      </p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5">
-        <div class="text-sm text-base-content/70"><%= t('marketing.mcp.onchain_1') %></div>
-        <div class="text-sm text-base-content/70"><%= t('marketing.mcp.onchain_2') %></div>
-        <div class="text-sm text-base-content/70"><%= t('marketing.mcp.onchain_3') %></div>
-      </div>
-    </div>
+  <section class="mt-20">
+    <h2 class="text-2xl font-semibold tracking-tight"><%= t('marketing.mcp.onchain_native') %></h2>
+    <p class="mt-3 max-w-3xl leading-7 text-base-content/70"><%= t('marketing.mcp.onchain_description') %></p>
+    <ul class="mt-6 grid gap-x-12 gap-y-4 md:grid-cols-3">
+      <% %w[onchain_1 onchain_2 onchain_3].each do |key| %>
+        <li class="border-t border-base-300 pt-4 leading-6"><%= t("marketing.mcp.#{key}") %></li>
+      <% end %>
+    </ul>
   </section>
 
-  <%# ---------- Tool list ---------- %>
-  <section class="w-full max-w-5xl px-6 pb-14">
-    <h2 class="text-xs uppercase tracking-wider text-base-content/70 mb-4 font-semibold"><%= t('marketing.mcp.tools') %></h2>
-
-    <div class="divide-y divide-base-300 border border-base-300 rounded-xl overflow-hidden">
+  <section class="mt-20">
+    <h2 class="mb-6 text-2xl font-semibold tracking-tight"><%= t('marketing.mcp.tools') %></h2>
+    <dl class="divide-y divide-base-300 border-y border-base-300">
       <% @tools.each do |tool| %>
-        <div class="p-4 bg-neutral/40">
-          <code class="text-white font-mono text-sm"><%= tool[:name] %></code>
-          <p class="text-sm text-base-content/70 mt-1 leading-snug"><%= tool[:blurb] %></p>
+        <div class="gap-6 py-4 md:flex md:items-baseline">
+          <dt class="shrink-0 font-mono text-sm font-medium md:w-64"><%= tool[:name] %></dt>
+          <dd class="mt-1 text-sm leading-6 text-base-content/70 md:mt-0"><%= tool[:blurb] %></dd>
         </div>
       <% end %>
-    </div>
+    </dl>
   </section>
 
-  <%# ---------- Curated shortcuts ---------- %>
-  <section class="w-full max-w-5xl px-6 pb-14">
-    <h2 class="text-xs uppercase tracking-wider text-base-content/70 mb-4 font-semibold"><%= t('marketing.mcp.curated_shortcuts') %></h2>
-
-    <p class="text-sm text-base-content/70 mb-4 max-w-3xl">
-      <%= t('marketing.mcp.shortcuts_description_html').html_safe %>
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+  <section class="mt-20">
+    <h2 class="text-2xl font-semibold tracking-tight"><%= t('marketing.mcp.curated_shortcuts') %></h2>
+    <p class="mb-6 mt-3 max-w-3xl leading-7 text-base-content/70"><%= t('marketing.mcp.shortcuts_description_html').html_safe %></p>
+    <ul class="grid gap-x-12 border-t border-base-300 md:grid-cols-2">
       <% @shortcuts.each do |shortcut| %>
-        <div class="p-4 bg-neutral/60 border border-base-300 rounded-xl">
-          <code class="text-white font-mono text-sm"><%= shortcut[:slug] %></code>
-          <p class="text-xs text-base-content/70 mt-2 leading-snug"><%= shortcut[:blurb] %></p>
-        </div>
+        <li class="min-w-0 border-b border-base-300 py-4">
+          <code class="break-all font-mono text-sm font-medium"><%= shortcut[:slug] %></code>
+          <p class="mt-1 text-sm leading-6 text-base-content/70"><%= shortcut[:blurb] %></p>
+        </li>
       <% end %>
-    </div>
+    </ul>
+    <p class="mt-6 text-sm">
+      <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" class="font-medium text-primary underline-offset-4 hover:underline"><%= t('marketing.mcp.built_on_mcp') %></a>
+    </p>
   </section>
-
-  <%# ---------- Footer ---------- %>
-  <footer class="w-full max-w-5xl px-6 pb-8 flex flex-wrap items-center justify-between gap-4 text-xs text-base-content/70">
-    <div>
-      <a href="https://smarts.md/" class="text-base-content/70 hover:text-white underline">smarts.md</a>
-      · <%= t('marketing.mcp.built_on_mcp') %> <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" class="hover:text-white underline">MCP spec</a>
-      · <a href="<%= public_chains_index_path %>" class="hover:text-white underline"><%= t('marketing.mcp.browse_chains') %></a>
-    </div>
-    <div>
-      Built by <a href="https://chain.dev" class="text-base-content/70 hover:text-white underline">chain.dev</a>
-    </div>
-  </footer>
 </div>

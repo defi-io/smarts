@@ -94,6 +94,9 @@ Rails.application.routes.draw do
   # needing /etc/hosts entries.
   constraints host: /\Amcp\.(?:smarts\.md|localhost)\z/ do
     root "marketing#mcp_docs", as: :mcp_docs
+    # The nav's language switcher goes to /cn or /tw from a root page.
+    get ":locale", to: "marketing#mcp_docs", as: :localized_mcp_docs,
+      constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys) }
   end
 
   # Localized home with optional locale prefix

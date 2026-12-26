@@ -3,7 +3,8 @@
 
 /* One neutral surface and one accent. Pages use the semantic names (base-*,
    primary, …) and never raw gray/slate shades, so dark mode needs no extra
-   classes. It follows the system setting. */
+   classes. It follows the system setting unless the visitor picks a theme in the
+   nav, which sets data-theme on <html>. */
 @plugin "daisyui/theme" {
   name: "light";
   default: true;
