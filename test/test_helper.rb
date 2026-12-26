@@ -4,6 +4,11 @@ require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require "webmock/minitest"
 
+# Load translations up front, as production does. The mission_control-jobs pages
+# swap in an English-only I18n config, so if one of them triggered the lazy load,
+# the Chinese locales were dropped for the rest of that test process.
+I18n.eager_load!
+
 # Throttling against block explorers is a production-only concern; in tests
 # every request is WebMock-stubbed so the sleep buys nothing and just slows the
 # suite.
