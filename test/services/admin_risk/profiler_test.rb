@@ -89,6 +89,16 @@ class AdminRisk::ProfilerTest < ActiveSupport::TestCase
     end
   end
 
+  test "detects Tether's issue as minting" do
+    contract = contracts(:empty_contract)
+    contract.update!(abi: functions_abi(%w[issue redeem]))
+
+    profile = AdminRisk::Profiler.call(contract: contract)
+
+    assert_equal [ "mintable" ], profile.risk_flags
+    assert_equal %w[issue], profile.evidence.map { |e| e[:name] }
+  end
+
   test "does not read Dai's deny as a blacklist" do
     contract = contracts(:empty_contract)
     contract.update!(abi: functions_abi(%w[rely deny wards]))

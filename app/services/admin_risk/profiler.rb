@@ -9,7 +9,7 @@ module AdminRisk
   # a subjective risk score.
   class Profiler
     CACHE_TTL = 60.seconds
-    CACHE_VERSION = "v3"
+    CACHE_VERSION = "v4"
 
     Result = Struct.new(:contract, :chain, :summary, :risk_flags, :controls,
                         :evidence, :warnings,
@@ -45,8 +45,9 @@ module AdminRisk
         events: %w[Upgraded AdminChanged]
       },
       "mintable" => {
-        functions: %w[mint configureMinter removeMinter masterMinter minterAllowance isMinter setMinter],
-        events: %w[Mint MinterConfigured MinterRemoved MasterMinterChanged MinterAdded MinterChanged]
+        # `issue` is how Tether's original token creates supply.
+        functions: %w[mint issue configureMinter removeMinter masterMinter minterAllowance isMinter setMinter],
+        events: %w[Mint Issue MinterConfigured MinterRemoved MasterMinterChanged MinterAdded MinterChanged]
       },
       "pausable" => {
         functions: %w[pause unpause paused pauser],
