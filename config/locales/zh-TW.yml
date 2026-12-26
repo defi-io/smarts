@@ -4,6 +4,11 @@
     chains: "鏈"
     my: "我的"
     sign_in: "登入"
+    theme:
+      label: "主題"
+      system: "跟隨系統"
+      light: "淺色"
+      dark: "深色"
   footer:
     built_by: "構建者"
 
@@ -312,10 +317,10 @@
       onchain_3: "檢查條件是否有最終賠付向量。"
       tools: "工具"
       curated_shortcuts: "精選快捷方式"
-      shortcuts_description_html: "在任何接受 <code class=\"text-gray-300\">slug</code> 的工具中使用 slug。它們會解析為精選藍籌合約，無需複製鏈 ID 或十六進位地址。"
+      shortcuts_description_html: "在任何接受 <code class=\"font-mono text-base-content\">slug</code> 的工具中使用 slug。它們會解析為精選藍籌合約，無需複製鏈 ID 或十六進位地址。"
       built_on_mcp: "基於 MCP 規範構建"
       generic_client_note: "請查閱客戶端的 MCP 文件了解具體配置語法——URL 才是關鍵。"
-      mcp_remote_note_html: "使用 <code class=\"text-gray-400\">mcp-remote</code> 將 Streamable HTTP 橋接到 stdio。"
+      mcp_remote_note_html: "使用 <code class=\"font-mono text-base-content\">mcp-remote</code> 將 Streamable HTTP 橋接到 stdio。"
     polymarket:
       heading: "Polymarket 即時賠率"
       description: "按 24 小時成交量排序的熱門預測市場 · 價格每 30 秒重新整理"

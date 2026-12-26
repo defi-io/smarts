@@ -31,6 +31,7 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <%= render "layouts/theme_script" %>
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -39,11 +40,13 @@
   <body class="flex min-h-screen flex-col overflow-x-hidden bg-base-100 text-base-content antialiased">
     <nav class="border-b border-base-300 px-3 py-4 sm:px-5">
       <div class="mx-auto flex max-w-6xl items-center justify-between">
-        <a href="/" class="text-xl font-semibold tracking-tight">smarts<span class="font-normal text-base-content/60">.md</span></a>
+        <%# On mcp.smarts.md "/" is the MCP page itself, so the brand links to the main site there. %>
+        <a href="<%= request.host.start_with?("mcp.") ? "https://smarts.md/" : "/" %>" class="text-xl font-semibold tracking-tight">smarts<span class="font-normal text-base-content/60">.md</span></a>
         <div class="flex items-center gap-5 text-sm font-medium text-base-content/80">
           <%= link_to t('nav.chains'), public_chains_index_path, class: "hover:text-primary" %>
           <a href="https://mcp.smarts.md/" class="hover:text-primary">MCP</a>
           <% if authenticated? %><%= link_to t('nav.my'), my_path, class: "hover:text-primary" %><% end %>
+          <%= render "layouts/theme_switcher" %>
           <div class="relative" data-controller="locale-switcher">
             <button data-action="click->locale-switcher#toggle" class="hover:text-primary flex items-center gap-1 cursor-pointer">
               <span data-locale-switcher-target="label">EN</span>

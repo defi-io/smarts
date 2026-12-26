@@ -1,0 +1,8 @@
+<%# Inline and before the stylesheets, so a saved theme never flashes the other one.
+    See theme_switcher_controller.js. %>
+<script>
+  (function () {
+    var match = document.cookie.match(/(?:^|;\s*)theme=(light|dark)(?:;|$)/);
+    if (match) document.documentElement.dataset.theme = match[1];
+  })();
+</script>

@@ -1,0 +1,17 @@
+<div class="relative" data-controller="theme-switcher"
+     data-action="click@window->theme-switcher#close keydown.esc@window->theme-switcher#close">
+  <button type="button" data-theme-switcher-target="button" data-action="theme-switcher#toggle"
+          aria-label="<%= t('nav.theme.label') %>" title="<%= t('nav.theme.label') %>" aria-expanded="false"
+          class="flex cursor-pointer items-center hover:text-primary">
+    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" stroke="none" />
+    </svg>
+  </button>
+  <div data-theme-switcher-target="menu" class="absolute right-0 z-50 mt-2 hidden w-36 rounded border border-base-300 bg-base-100 shadow-lg">
+    <% %w[system light dark].each do |theme| %>
+      <button type="button" data-theme-switcher-target="option" data-theme-choice="<%= theme %>" data-action="theme-switcher#select" aria-pressed="false"
+              class="block w-full cursor-pointer px-4 py-2 text-left text-sm text-base-content hover:bg-base-200 aria-pressed:font-semibold aria-pressed:text-primary"><%= t("nav.theme.#{theme}") %></button>
+    <% end %>
+  </div>
+</div>
