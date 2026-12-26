@@ -41,7 +41,12 @@ en:
 
   # Contracts
   contracts:
+    notes:
+      busd-eth: "Paxos-issued BUSD on Ethereum. Paxos stopped issuing new BUSD on February 21, 2023."
+      busd-bnb: "This is Binance-Peg BUSD, a Binance product on BNB Smart Chain: it is not issued by Paxos and NYDFS has not authorized it. Paxos stopped issuing new BUSD, its Ethereum token, on February 21, 2023."
     show:
+      subtitle: "%{name} contract address on %{chain}"
+      note_sources: "Sources:"
       implementation: "implementation:"
       browse_chains: "Browse chains"
       tab_docs: "Docs"

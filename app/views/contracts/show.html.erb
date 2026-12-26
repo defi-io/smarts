@@ -3,12 +3,15 @@
 <%
   contract_name = contract_display_name
   current_contract_path = localized_contract_path(locale: I18n.locale, slug: @canonical_slug, chain_slug: @chain.slug, address: @contract.address)
-  seo_title = Seo::Copy.contract_title(contract_name: contract_name, chain_name: @chain.name, address: @contract.address)
+  chain_name = contract_chain_name(@chain)
+  seo_chain_name = Seo::Copy.localized?(@canonical_slug) ? chain_name : @chain.name
+  seo_title = Seo::Copy.contract_title(contract_name: contract_name, chain_name: seo_chain_name, address: @contract.address, slug: @canonical_slug)
   seo_desc  = Seo::Copy.contract(
     contract_name: contract_name,
-    chain_name: @chain.name,
+    chain_name: seo_chain_name,
     classification: @classification,
-    address: @contract.address
+    address: @contract.address,
+    slug: @canonical_slug
   )
   seo_canonical = "#{SeoHelper::SITE_URL}#{current_contract_path}"
   seo_meta title: seo_title, description: seo_desc, canonical: seo_canonical
@@ -48,6 +51,7 @@
       <% end %>
       <%= link_to t('contracts.show.browse_chains'), public_chains_index_path, class: "text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary" %>
     </div>
+    <p class="text-base opacity-70 mb-1"><%= t('contracts.show.subtitle', name: contract_name, chain: chain_name) %></p>
     <p class="font-mono text-sm opacity-70 break-all"><%= @contract.address %></p>
     <% if @contract.implementation_address.present? %>
       <p class="text-sm opacity-70 mt-1 break-all">
@@ -61,6 +65,17 @@
     <% end %>
     <% if contract_protocol_description.present? %>
       <p class="text-sm opacity-70 mt-2 italic"><%= contract_protocol_description %></p>
+    <% end %>
+    <% if (note = contract_note(@canonical_slug)) %>
+      <div class="alert alert-warning alert-soft mt-4 block text-sm">
+        <p><%= note[:text] %></p>
+        <p class="mt-1">
+          <%= t('contracts.show.note_sources') %>
+          <% note[:sources].each do |label, url| %>
+            <a href="<%= url %>" target="_blank" rel="noopener" class="underline underline-offset-4 mr-3"><%= label %></a>
+          <% end %>
+        </p>
+      </div>
     <% end %>
   </div>
 

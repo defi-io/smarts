@@ -22,6 +22,10 @@
 _<%= @classification.description %>_
 
 <% end %>
+<% if (note = contract_note(@canonical_slug)) %>
+> <%= note[:text] %> <%= t("contracts.show.note_sources") %> <%= note[:sources].map { |label, url| "[#{label}](#{url})" }.join(", ") %>
+
+<% end %>
 ## Query via AI agent
 
 - **MCP endpoint:** `https://smarts.md/mcp`

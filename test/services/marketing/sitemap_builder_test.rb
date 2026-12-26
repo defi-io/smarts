@@ -26,6 +26,14 @@ class Marketing::SitemapBuilderTest < ActiveSupport::TestCase
     assert_includes urls, "https://smarts.md/chains/eth"
   end
 
+  test "the 50 contract entries include both BUSD pages" do
+    Chains::Seeder.call
+    urls = Marketing::SitemapBuilder.call.entries.map { |entry| entry[:loc] }
+
+    assert_includes urls, "https://smarts.md/busd-eth"
+    assert_includes urls, "https://smarts.md/busd-bnb"
+  end
+
   test "every entry has a lastmod taken from its own row" do
     Chains::Seeder.call
     contract = Contract.find_by!(catalog_slug: "usdc-eth")

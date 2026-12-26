@@ -3,6 +3,32 @@ require "bigdecimal/util"
 require "set"
 
 module ContractsHelper
+  PAXOS_HALT_SOURCE = [ "Paxos, February 13, 2023", "https://www.paxos.com/newsroom/paxos-will-halt-minting-new-busd-tokens" ].freeze
+
+  # Sources for the notes under a contract header; the text is in the locale
+  # files under contracts.notes.<slug>.
+  CONTRACT_NOTE_SOURCES = {
+    "busd-eth" => [
+      PAXOS_HALT_SOURCE,
+      [ "paxosglobal/busd-contract", "https://github.com/paxosglobal/busd-contract" ]
+    ],
+    "busd-bnb" => [
+      PAXOS_HALT_SOURCE,
+      [ "NYDFS, April 11, 2023", "https://www.dfs.ny.gov/consumers/alerts/Paxos_and_Binance" ],
+      [ "Paxos, December 13, 2022", "https://paxos.com/2022/12/13/statement-from-paxos-on-busd" ]
+    ]
+  }.freeze
+
+  def contract_chain_name(chain)
+    t("contracts.chain_names.#{chain.slug}", default: chain.name)
+  end
+
+  # { text:, sources: [[label, url], ...] } or nil.
+  def contract_note(slug)
+    sources = CONTRACT_NOTE_SOURCES[slug]
+    sources && { text: t("contracts.notes.#{slug}"), sources: sources }
+  end
+
   def localized_contract_path(locale: I18n.locale, slug: nil, chain_slug: nil, address: nil, format: nil)
     locale_key = locale.to_s
     route_locale =

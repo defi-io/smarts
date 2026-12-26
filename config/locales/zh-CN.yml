@@ -8,7 +8,18 @@
     built_by: "构建者"
 
   contracts:
+    chain_names:
+      eth: "以太坊"
+      bnb: "BNB 智能链"
+    seo:
+      title: "%{name} 合约地址（%{chain}）%{address}"
+      description: "%{name} 合约地址（%{chain}）：%{address}。查看已验证的源码与 ABI、管理员权限、链上实时状态和近期事件，数据直接读取自链上。"
+    notes:
+      busd-eth: "这是以太坊上由 Paxos 发行的 BUSD。Paxos 自 2023 年 2 月 21 日起停止发行新的 BUSD。"
+      busd-bnb: "这是 BNB 智能链上的 Binance-Peg BUSD，属于币安的产品：它不是 Paxos 发行的，也未获 NYDFS（纽约州金融服务部）批准。Paxos 发行的是以太坊上的 BUSD，已自 2023 年 2 月 21 日起停止增发。"
     show:
+      subtitle: "%{name} 合约地址（%{chain}）"
+      note_sources: "来源："
       implementation: "实现合约："
       browse_chains: "浏览链"
       tab_docs: "文档"

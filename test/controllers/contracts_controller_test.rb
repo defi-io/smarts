@@ -296,6 +296,48 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "Uni Contract Address on Ethereum (0x1f98…f984) | smarts.md"
   end
 
+  test "experiment pages have Chinese titles, descriptions and subtitle on cn and tw" do
+    contract = contracts(:uni_token)
+    contract.update!(address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984")
+
+    get "/cn/uni-eth"
+    assert_select "title", "Uni 合约地址（以太坊）0x1f98…f984 | smarts.md"
+    assert_select "meta[name=description][content^=?]", "Uni 合约地址（以太坊）：0x1f9840a85d5af5bf1d1762f925bdaddc4201f984。"
+    assert_match "Uni 合约地址（以太坊）</p>", response.body
+
+    get "/tw/uni-eth"
+    assert_select "title", "Uni 合約地址（以太坊）0x1f98…f984 | smarts.md"
+
+    get "/uni-eth"
+    assert_match "Uni contract address on Ethereum</p>", response.body
+  end
+
+  test "pages outside the experiment keep English titles on cn but get the localized subtitle" do
+    contract = contracts(:uni_token)
+    contract.update!(address: "0xc00e94cb662c3520282e6f5717214004a7f26888") # comp-eth
+
+    get "/cn/comp-eth"
+    assert_select "title", "Uni Contract Address on Ethereum (0xc00e…6888) | smarts.md"
+    assert_match "Uni 合约地址（以太坊）</p>", response.body
+  end
+
+  test "BUSD pages carry the sourced issuance note, other pages none" do
+    contract = contracts(:uni_token)
+    contract.update!(address: "0x4fabb145d64652a948d72533023f6e7a623c7c53")
+
+    get "/busd-eth"
+    assert_response :success
+    assert_match "Paxos stopped issuing new BUSD on February 21, 2023.", response.body
+    assert_select "a[href=?]", "https://www.paxos.com/newsroom/paxos-will-halt-minting-new-busd-tokens"
+
+    get "/cn/busd-eth"
+    assert_match "停止发行新的 BUSD", response.body
+
+    contract.update!(address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984")
+    get "/uni-eth"
+    assert_no_match(/BUSD/, response.body)
+  end
+
   test "chain aliases such as /bsc/<address> 301 to the real chain slug, lowercased" do
     get "/bsc/0xBB4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"
     assert_redirected_to "/bnb/0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
