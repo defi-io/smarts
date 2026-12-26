@@ -84,20 +84,19 @@ Rails.application.routes.draw do
 
   mount mcp_app => "/mcp"
 
-  # MCP subdomain root — human-facing setup docs for AI-agent integrators.
-  # The `/mcp` mount above already serves the actual MCP protocol on this
-  # host (and on smarts.md). This route only intercepts `/`.
-  #
-  # Matches prod (`mcp.smarts.md`) and the local-dev alias (`mcp.localhost`).
-  # `.localhost` is the RFC 6761 reserved TLD: HSTS from *.smarts.md can't
-  # leak into it, and modern resolvers map *.localhost → 127.0.0.1 without
-  # needing /etc/hosts entries.
+  # The MCP setup page is /connect on the main site. It used to be the root of
+  # the mcp. subdomain, so those URLs redirect; the `/mcp` mount above keeps
+  # serving the protocol on both hosts.
   constraints host: /\Amcp\.(?:smarts\.md|localhost)\z/ do
-    root "marketing#mcp_docs", as: :mcp_docs
-    # The nav's language switcher goes to /cn or /tw from a root page.
-    get ":locale", to: "marketing#mcp_docs", as: :localized_mcp_docs,
-      constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys) }
+    to_connect = redirect do |params, request|
+      main_site = "#{request.protocol}#{request.host_with_port.delete_prefix("mcp.")}"
+      [ main_site, params[:locale], "connect" ].compact.join("/")
+    end
+    get "(:locale)", to: to_connect, constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys) }
   end
+
+  get "(:locale)/connect", to: "marketing#connect", as: :connect,
+    constraints: { locale: Regexp.union(Article::LOCALE_ROUTE_MAP.keys) }, format: false
 
   # Localized home with optional locale prefix
   get ":locale", to: "marketing#home", as: :localized_home,

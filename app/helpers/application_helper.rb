@@ -1,4 +1,8 @@
 module ApplicationHelper
+  def public_connect_path(locale: I18n.locale)
+    connect_path(locale: Article.route_locale_for(locale.to_s))
+  end
+
   def localized_articles_index_path(locale: I18n.locale)
     locale_key = locale.to_s
     route_locale =

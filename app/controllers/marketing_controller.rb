@@ -76,23 +76,24 @@ class MarketingController < ApplicationController
     { name: "read_contract_state",  blurb: "Read any view/pure function by name, with positional args. Returns decoded output." }
   ].freeze
 
+  # `key` looks up the translation under marketing.mcp.example_queries.
   MCP_EXAMPLE_QUERIES = [
-    { q: "Is USDC paused right now?",                           tool: "get_erc20_info" },
-    { q: "What's the TVL of the Uniswap V3 USDC/WETH 0.05% pool?", tool: "get_uniswap_v3_pool" },
-    { q: "What's the USDC supply APY on Aave V3 Base right now?", tool: "get_aave_v3_market" },
-    { q: "How much USDC circulates on Base?",                  tool: "get_stablecoin_supply" },
-    { q: "What are the best USDC yields on Arbitrum above $10M TVL?", tool: "get_yield_pools" },
-    { q: "How much slippage would selling 1,000 WETH for USDC on Base take?", tool: "quote_uniswap_v3_swap" },
-    { q: "Who is 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045?",  tool: "inspect_address" },
-    { q: "Get the total supply of USDT on Arbitrum.",           tool: "get_erc20_info" },
-    { q: "Who can blacklist my USDC balance?",                  tool: "get_erc20_info" },
-    { q: "Show me the current admin risk profile for USDC.",    tool: "get_admin_risk" },
-    { q: "Show me where USDC's blacklisting logic lives in source.", tool: "get_contract_source" },
-    { q: "Show me the last 10 swaps on the USDC/WETH 0.05% pool.", tool: "get_recent_events" },
-    { q: "Who can pause or upgrade Polymarket's CTF Exchange V2?", tool: "get_admin_risk" },
-    { q: "What does Polymarket think about this market by slug?", tool: "get_polymarket_market" },
-    { q: "Audit how this Polymarket market resolved on-chain.", tool: "get_polymarket_resolution" },
-    { q: "Call balanceOf(0xabc…) on USDC.",                     tool: "read_contract_state" }
+    { key: "usdc_paused", q: "Is USDC paused right now?",                           tool: "get_erc20_info" },
+    { key: "univ3_pool_tvl", q: "What's the TVL of the Uniswap V3 USDC/WETH 0.05% pool?", tool: "get_uniswap_v3_pool" },
+    { key: "aave_supply_apy", q: "What's the USDC supply APY on Aave V3 Base right now?", tool: "get_aave_v3_market" },
+    { key: "usdc_on_base", q: "How much USDC circulates on Base?",                  tool: "get_stablecoin_supply" },
+    { key: "usdc_yields", q: "What are the best USDC yields on Arbitrum above $10M TVL?", tool: "get_yield_pools" },
+    { key: "weth_slippage", q: "How much slippage would selling 1,000 WETH for USDC on Base take?", tool: "quote_uniswap_v3_swap" },
+    { key: "who_is", q: "Who is 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045?",  tool: "inspect_address" },
+    { key: "usdt_supply", q: "Get the total supply of USDT on Arbitrum.",           tool: "get_erc20_info" },
+    { key: "usdc_blacklist", q: "Who can blacklist my USDC balance?",                  tool: "get_erc20_info" },
+    { key: "usdc_admin_risk", q: "Show me the current admin risk profile for USDC.",    tool: "get_admin_risk" },
+    { key: "usdc_blacklist_source", q: "Show me where USDC's blacklisting logic lives in source.", tool: "get_contract_source" },
+    { key: "recent_swaps", q: "Show me the last 10 swaps on the USDC/WETH 0.05% pool.", tool: "get_recent_events" },
+    { key: "ctf_exchange_admin", q: "Who can pause or upgrade Polymarket's CTF Exchange V2?", tool: "get_admin_risk" },
+    { key: "polymarket_market", q: "What does Polymarket think about this market by slug?", tool: "get_polymarket_market" },
+    { key: "polymarket_resolution", q: "Audit how this Polymarket market resolved on-chain.", tool: "get_polymarket_resolution" },
+    { key: "balance_of", q: "Call balanceOf(0xabc…) on USDC.",                     tool: "read_contract_state" }
   ].freeze
 
   MCP_SHORTCUTS = [
@@ -148,7 +149,7 @@ class MarketingController < ApplicationController
     TXT
   end
 
-  def mcp_docs
+  def connect
     @endpoint_url   = mcp_endpoint_url
     @tools          = MCP_TOOLS
     @example_queries = MCP_EXAMPLE_QUERIES
@@ -208,7 +209,7 @@ class MarketingController < ApplicationController
       version: "0.1.0",
       description: "Live docs for every verified smart contract. MCP access to on-chain state, prices, issuer, and admin controls.",
       homepage_url: "https://smarts.md/",
-      documentation_url: "https://mcp.smarts.md/",
+      documentation_url: "https://smarts.md/connect",
       protocol_version: "2025-03-26",
       transports: [
         {
