@@ -1,7 +1,7 @@
 <%# MCP "query this contract from your AI" card.
     Rendered between the header and the adapter panel. Shows the preferred
     MCP reference (slug if curated, else chain/address), a copy-paste sample
-    prompt, and a pointer to mcp.smarts.md for users who haven't wired up
+    prompt, and a pointer to /connect for users who haven't wired up
     an AI yet. %>
 <% reference  = @canonical_slug || "#{@chain.slug}/#{@contract.address}" %>
 <% sample     = %(Tell me the current state of #{reference}) %>
@@ -47,8 +47,8 @@
 
         <div class="text-xs opacity-60">
           <%= t('contracts.mcp_info.no_ai_yet') %>
-          <a href="https://mcp.smarts.md/" target="_blank" rel="noopener" class="underline hover:text-primary">
-            mcp.smarts.md
+          <a href="<%= public_connect_path %>" class="underline hover:text-primary">
+            smarts.md/connect
           </a>
           · <a href="<%= public_chains_index_path %>" class="underline hover:text-primary"><%= t('contracts.mcp_info.browse_chains') %></a>
         </div>

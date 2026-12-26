@@ -347,6 +347,8 @@ en:
       curated_shortcuts: "Curated shortcuts"
       shortcuts_description_html: "Use slugs anywhere a tool accepts <code class=\"font-mono text-base-content\">slug</code>. They resolve to curated blue-chip contracts without copying chain IDs or hex addresses."
       built_on_mcp: "Built on the MCP spec"
+      generic_client_name: "Windsurf · Cline · others"
+      generic_client_path: "any MCP client"
       generic_client_note: "Check the client's MCP docs for exact config syntax — the URL is what matters."
       mcp_remote_note_html: "Uses <code class=\"font-mono text-base-content\">mcp-remote</code> to bridge Streamable HTTP → stdio."
     polymarket:

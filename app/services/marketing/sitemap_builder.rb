@@ -19,11 +19,22 @@ module Marketing
 
     def call
       Result.new(
-        entries: contract_entries + article_entries + chain_entries
+        entries: contract_entries + article_entries + chain_entries + connect_entries
       )
     end
 
     private
+
+    # The page text lives in the locale files, so there is no real lastmod to give.
+    def connect_entries
+      [ nil, *Article::LOCALE_ROUTE_MAP.keys ].map do |locale|
+        {
+          loc: [ SeoHelper::SITE_URL, locale, "connect" ].compact.join("/"),
+          changefreq: "monthly",
+          priority: "0.7"
+        }
+      end
+    end
 
     def chain_entries
       I18n.with_locale(:en) do

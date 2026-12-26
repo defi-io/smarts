@@ -103,7 +103,7 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{^- \*\*Chain:\*\* Ethereum}, response.body
     assert_match "## Query via AI agent", response.body
     assert_match "## Links", response.body
-    assert_match "mcp.smarts.md", response.body
+    assert_match "https://smarts.md/connect", response.body
     assert_match "Browse chains", response.body
   end
 
@@ -518,7 +518,7 @@ class ContractsControllerTest < ActionDispatch::IntegrationTest
     # Sample prompt uses the slug
     assert_match "Tell me the current state of uni-eth", response.body
     # Setup pointer
-    assert_match "mcp.smarts.md", response.body
+    assert_select "a[href='/connect']", text: "smarts.md/connect"
   end
 
   test "contract page shows the MCP info card with chain/address reference for non-sluged contracts" do

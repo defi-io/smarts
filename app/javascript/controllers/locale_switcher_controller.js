@@ -81,6 +81,10 @@ export default class extends Controller {
     return /^\/chains(?:\/[a-z0-9-]+(?:\.md)?)?$/.test(cleanPath);
   }
 
+  isConnectPath(path) {
+    return this.stripLocalePrefix(path) === "/connect";
+  }
+
   currentChainPath(locale) {
     const localePrefix = locale === "en" ? "" : `/${locale}`;
     const cleanPath = this.stripLocalePrefix(window.location.pathname);
@@ -155,6 +159,8 @@ export default class extends Controller {
       newPath = this.currentContractPath(locale);
     } else if (this.isChainPath(path)) {
       newPath = this.currentChainPath(locale);
+    } else if (this.isConnectPath(path)) {
+      newPath = locale === "en" ? "/connect" : `/${locale}/connect`;
     } else if (articlesMatch) {
       // Articles list route: adjust locale prefix
       if (locale === "en") {

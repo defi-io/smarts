@@ -32,10 +32,10 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{<body[^>]*class="[^"]*overflow-x-hidden}, response.body
   end
 
-  test "home surfaces MCP entry link to mcp.smarts.md" do
+  test "home links to the connect page" do
     get root_path
     assert_response :success
-    assert_match %r{<a href="https://mcp\.smarts\.md/"[^>]*>connect your AI agent</a>}, response.body
+    assert_match %r{<a href="/connect"[^>]*>connect your AI agent</a>}, response.body
   end
 
   test "home loads the live figures in a lazy frame" do
@@ -338,7 +338,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_equal "application/xml", response.media_type
 
     urls = response.body.scan(%r{<loc>([^<]+)</loc>}).flatten
-    expected_length = ContractSlugResolver.canonical_slugs.length + Article.published.first.available_locales.length + 1 + Chain.for_display.length
+    expected_length = ContractSlugResolver.canonical_slugs.length + Article.published.first.available_locales.length + 1 + Chain.for_display.length + 3 # /connect in three locales
     assert_equal expected_length, urls.length
     assert_equal "https://smarts.md/usdc-eth", urls.first
     assert_includes urls, "https://smarts.md/wpol-polygon"
@@ -440,11 +440,10 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # ---------- mcp_docs page (host-constrained to mcp.smarts.md) ----------
+  # ---------- /connect page (MCP setup) ----------
 
-  test "mcp_docs renders for requests to the mcp.smarts.md host" do
-    host! "mcp.smarts.md"
-    get "/"
+  test "connect page renders at /connect" do
+    get "/connect"
 
     assert_response :success
     assert_match "Point your AI at smarts.md", response.body
@@ -457,25 +456,39 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{href="/chains"[^>]*>Browse chains</a>}, response.body
   end
 
-  test "mcp_docs also renders for the mcp.localhost local-dev alias" do
-    host! "mcp.localhost"
-    get "/"
-
-    assert_response :success
-    assert_match "Point your AI at smarts.md", response.body
-  end
-
   # The page once hardcoded a dark background under theme-aware text, which made
   # most of it unreadable in light mode, and covered the site nav with an overlay.
-  test "mcp_docs uses theme colors only and keeps the site nav" do
-    host! "mcp.smarts.md"
-    [ "/", "/cn", "/tw" ].each do |path|
+  test "connect page uses theme colors only and keeps the site nav" do
+    [ "/connect", "/cn/connect", "/tw/connect" ].each do |path|
       get path
 
       assert_response :success
       assert_no_match(/bg-neutral|text-neutral-content|text-white|text-gray-|fixed inset-0/, response.body)
-      assert_select "nav a[href='https://smarts.md/']", text: "smarts.md"
+      assert_select "nav a[href='/']", text: "smarts.md"
       assert_select "nav [data-controller='locale-switcher']"
+    end
+  end
+
+  test "connect page translates every tool, example query and shortcut" do
+    entries = MarketingController::MCP_TOOLS.map { |tool| [ "tool_blurbs.#{tool[:name]}", tool[:blurb] ] } +
+      MarketingController::MCP_EXAMPLE_QUERIES.map { |ex| [ "example_queries.#{ex.fetch(:key)}", ex[:q] ] } +
+      MarketingController::MCP_SHORTCUTS.map { |shortcut| [ "shortcut_blurbs.#{shortcut[:slug].tr("-", "_")}", shortcut[:blurb] ] }
+    assert_equal entries.size, entries.map(&:first).uniq.size, "translation keys must be unique"
+
+    get "/connect"
+    page_text = css_select("main").text
+    entries.each { |_key, english| assert_includes page_text, english }
+
+    { "/cn/connect" => "zh-CN", "/tw/connect" => "zh-TW" }.each do |path, locale|
+      get path
+      page_text = css_select("main").text
+
+      entries.each do |key, english|
+        full_key = "marketing.mcp.#{key}"
+        assert I18n.exists?(full_key, locale, fallback: false), "missing #{locale} translation: #{full_key}"
+        assert_includes page_text, I18n.t(full_key, locale: locale)
+        assert_not_includes page_text, english
+      end
     end
   end
 
@@ -490,29 +503,18 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "mcp_docs is served in Chinese under a locale prefix on the mcp host" do
-    host! "mcp.smarts.md"
-
-    get "/cn"
+  test "connect page is served in Chinese under a locale prefix" do
+    get "/cn/connect"
     assert_select "html[lang='zh-CN']"
     assert_select "h1", text: I18n.t("marketing.mcp.heading", locale: "zh-CN")
 
-    get "/tw"
+    get "/tw/connect"
     assert_select "html[lang='zh-TW']"
     assert_select "h1", text: I18n.t("marketing.mcp.heading", locale: "zh-TW")
   end
 
-  test "locale prefix and brand link on the main host still point at the home page" do
-    host! "smarts.md"
-    get "/cn"
-
-    assert_select "h1", text: I18n.t("marketing.home.badge", locale: "zh-CN")
-    assert_select "nav a[href='/']", text: "smarts.md"
-  end
-
-  test "mcp_docs JSON client snippets are valid and point at the endpoint" do
-    host! "mcp.smarts.md"
-    get "/"
+  test "connect page JSON client snippets are valid and point at the endpoint" do
+    get "/connect"
 
     configs = css_select("pre code").map(&:text).select { |text| text.start_with?("{") }.map { |text| JSON.parse(text) }
     assert_equal [
@@ -522,38 +524,27 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Guards the seo_meta migration from content_for :title. If someone reverts
-  # mcp_docs.html.erb to the old `content_for :title, "..."` form, the layout
+  # connect.html.erb to the old `content_for :title, "..."` form, the layout
   # will silently fall back to the site-wide default title (since the layout
   # now reads :page_title, not :title).
-  test "mcp_docs page emits its own title and description via seo_meta" do
-    host! "mcp.smarts.md"
-    get "/"
+  test "connect page emits its own title and description via seo_meta" do
+    get "/connect"
 
     assert_match %r{<title>Connect your AI \| smarts.md</title>}, response.body
     assert_match %r{<meta property="og:title" content="Connect your AI \| smarts.md">}, response.body
     assert_match %r{<meta name="description" content="One MCP endpoint[^"]+Claude Code[^"]+">}, response.body
   end
 
-  test "mcp_docs does NOT render for arbitrary other subdomains" do
-    host! "random.smarts.md"
-    get "/"
-
-    # Route doesn't match → falls through to marketing#home or 404
-    refute_match "Point your AI at smarts.md", response.body
-  end
-
-  test "mcp_docs lists every MCP tool exposed by the app" do
-    host! "mcp.smarts.md"
-    get "/"
+  test "connect page lists every MCP tool exposed by the app" do
+    get "/connect"
 
     MarketingController::MCP_TOOLS.each do |tool|
-      assert_match tool[:name], response.body, "expected tool #{tool[:name]} on mcp_docs"
+      assert_match tool[:name], response.body, "expected tool #{tool[:name]} on connect page"
     end
   end
 
-  test "mcp_docs explains on-chain native Polymarket verification without tool mapping snippets" do
-    host! "mcp.smarts.md"
-    get "/"
+  test "connect page explains on-chain native Polymarket verification without tool mapping snippets" do
+    get "/connect"
 
     assert_response :success
     assert_match "On-chain native", response.body
@@ -563,24 +554,24 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     refute_match(/get_polymarket_resolution\(/, response.body)
   end
 
-  test "smarts.md root still renders the marketing home (not mcp_docs)" do
+  test "smarts.md root still renders the marketing home (not connect page)" do
     host! "smarts.md"
     get "/"
 
     assert_response :success
     assert_match "Live docs for every smart contract.", response.body
     refute_match "Point your AI at smarts.md", response.body,
-                 "main domain must not leak the mcp_docs hero"
+                 "main domain must not leak the connect page hero"
   end
 
-  test "mcp_docs exposes all the public tools defined in app/tools/" do
+  test "connect page exposes all the public tools defined in app/tools/" do
     app_tool_names = Dir.glob(Rails.root.join("app/tools/*_tool.rb"))
                         .reject { |p| p.include?("application_tool") || p.include?("article") }
                         .map { |p| File.basename(p, "_tool.rb") }
 
     documented = MarketingController::MCP_TOOLS.map { |t| t[:name] }
     missing = app_tool_names - documented
-    assert_empty missing, "tools present in app/tools but not on mcp_docs: #{missing.inspect}"
+    assert_empty missing, "tools present in app/tools but not on connect page: #{missing.inspect}"
   end
 
   # Catches example-query → tool-name drift. If someone renames a tool in
@@ -591,6 +582,42 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     MarketingController::MCP_EXAMPLE_QUERIES.each do |ex|
       assert_includes known_tools, ex[:tool],
                       "example query #{ex[:q].inspect} references unknown tool #{ex[:tool].inspect}"
+    end
+  end
+
+  test "connect page has a self canonical and hreflang for every locale" do
+    { "/connect" => "en", "/cn/connect" => "zh-CN", "/tw/connect" => "zh-TW" }.each do |path, locale|
+      get path
+
+      assert_select "html[lang='#{locale}']"
+      assert_select "link[rel=canonical][href='https://smarts.md#{path}']", 1
+      assert_equal(
+        { "en" => "https://smarts.md/connect", "zh-CN" => "https://smarts.md/cn/connect",
+          "zh-TW" => "https://smarts.md/tw/connect", "x-default" => "https://smarts.md/connect" },
+        css_select("link[rel=alternate][hreflang]").to_h { |link| [ link["hreflang"], link["href"] ] }
+      )
+      assert_select "nav a[href='#{path}']", text: "MCP"
+    end
+  end
+
+  test "old MCP subdomain pages redirect permanently to connect" do
+    host! "mcp.smarts.md"
+    https!
+    { "/" => "/connect", "/cn" => "/cn/connect", "/tw" => "/tw/connect" }.each do |old, new|
+      get old
+
+      assert_response :moved_permanently
+      assert_equal "https://smarts.md#{new}", response.location
+    end
+  end
+
+  test "other hosts keep the home page at their root" do
+    [ "smarts.md", "random.smarts.md" ].each do |name|
+      host! name
+      get "/cn"
+
+      assert_response :success
+      assert_select "h1", text: I18n.t("marketing.home.badge", locale: "zh-CN")
     end
   end
 
@@ -638,7 +665,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert body["version"].present?
     assert body["description"].present?
     assert_equal "https://smarts.md/", body["homepage_url"]
-    assert_equal "https://mcp.smarts.md/", body["documentation_url"]
+    assert_equal "https://smarts.md/connect", body["documentation_url"]
   end
 
   test "well-known MCP manifest advertises the Streamable HTTP transport with the canonical endpoint" do

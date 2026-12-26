@@ -76,7 +76,7 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   # Allow any *.localhost subdomain through HostAuthorization. Used to reach
-  # the MCP docs at http://mcp.localhost:3000/ without an /etc/hosts entry
+  # the MCP subdomain at http://mcp.localhost:3000/mcp without an /etc/hosts entry
   # (RFC 6761 says resolvers MUST map *.localhost to the loopback address).
   config.hosts << /\.localhost\z/
   config.hosts << "d.smarts.md"

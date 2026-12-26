@@ -1,7 +1,15 @@
 <% seo_meta(
   title: t('marketing.mcp.seo_title'),
-  description: t('marketing.mcp.seo_description')
+  description: t('marketing.mcp.seo_description'),
+  canonical: "#{SeoHelper::SITE_URL}#{public_connect_path}"
 ) %>
+
+<% content_for :head do %>
+  <% I18n.available_locales.each do |locale| %>
+    <link rel="alternate" hreflang="<%= locale %>" href="<%= SeoHelper::SITE_URL %><%= public_connect_path(locale: locale) %>">
+  <% end %>
+  <link rel="alternate" hreflang="x-default" href="<%= SeoHelper::SITE_URL %><%= public_connect_path(locale: I18n.default_locale) %>">
+<% end %>
 
 <%
   claude_code_cmd = "claude mcp add --transport http smarts #{@endpoint_url}"
@@ -23,8 +31,8 @@
       snippet: %([mcp_servers.smarts]\nurl = "#{@endpoint_url}")
     },
     {
-      name: "Windsurf · Cline · others",
-      path: "any MCP client",
+      name: t('marketing.mcp.generic_client_name'),
+      path: t('marketing.mcp.generic_client_path'),
       snippet: @endpoint_url,
       note: t('marketing.mcp.generic_client_note')
     }
@@ -100,7 +108,7 @@
     <ul class="grid gap-x-12 border-t border-base-300 md:grid-cols-2">
       <% @example_queries.each do |ex| %>
         <li class="min-w-0 border-b border-base-300 py-4">
-          <p class="leading-6 [overflow-wrap:anywhere]"><%= ex[:q] %></p>
+          <p class="leading-6 [overflow-wrap:anywhere]"><%= t("marketing.mcp.example_queries.#{ex[:key]}", default: ex[:q]) %></p>
           <p class="mt-1 font-mono text-xs text-base-content/70"><%= ex[:tool] %></p>
         </li>
       <% end %>
@@ -123,7 +131,7 @@
       <% @tools.each do |tool| %>
         <div class="gap-6 py-4 md:flex md:items-baseline">
           <dt class="shrink-0 font-mono text-sm font-medium md:w-64"><%= tool[:name] %></dt>
-          <dd class="mt-1 text-sm leading-6 text-base-content/70 md:mt-0"><%= tool[:blurb] %></dd>
+          <dd class="mt-1 text-sm leading-6 text-base-content/70 md:mt-0"><%= t("marketing.mcp.tool_blurbs.#{tool[:name]}", default: tool[:blurb]) %></dd>
         </div>
       <% end %>
     </dl>
@@ -136,7 +144,7 @@
       <% @shortcuts.each do |shortcut| %>
         <li class="min-w-0 border-b border-base-300 py-4">
           <code class="break-all font-mono text-sm font-medium"><%= shortcut[:slug] %></code>
-          <p class="mt-1 text-sm leading-6 text-base-content/70"><%= shortcut[:blurb] %></p>
+          <p class="mt-1 text-sm leading-6 text-base-content/70"><%= t("marketing.mcp.shortcut_blurbs.#{shortcut[:slug].tr("-", "_")}", default: shortcut[:blurb]) %></p>
         </li>
       <% end %>
     </ul>

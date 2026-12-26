@@ -553,7 +553,7 @@ publish token 的连接可见，公开连接的工具列表里没有它们。公
 - 单机跑：Rails + PostgreSQL（Kamal accessories）
 - 域名：
   - `smarts.md` → Rails 主站
-  - `mcp.smarts.md` → 同一 Rails 进程的 `/mcp` 路径（mcp gem 的 StreamableHTTPTransport）
+  - `mcp.smarts.md` → 同一 Rails 进程的 `/mcp` 路径（mcp gem 的 StreamableHTTPTransport）；首页 301 到 `smarts.md/connect`（MCP 接入说明页）
   - `smartcontract.md` → 301 到 `smarts.md`
 - SSL：Kamal 2 proxy 自动 Let's Encrypt
 - 环境变量管理：Kamal secrets + `.kamal/secrets`

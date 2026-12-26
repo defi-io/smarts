@@ -4,7 +4,7 @@ Live docs for every verified smart contract. Point your AI agent at one URL and 
 
 - Web: <https://smarts.md>
 - MCP endpoint: `https://smarts.md/mcp` (Streamable HTTP, MCP spec 2025-03-26)
-- MCP docs: <https://mcp.smarts.md>
+- MCP docs: <https://smarts.md/connect>
 - Discovery: <https://smarts.md/.well-known/mcp.json>
 
 ## Add to your AI agent
@@ -14,7 +14,7 @@ Live docs for every verified smart contract. Point your AI agent at one URL and 
 claude mcp add --transport http smarts https://smarts.md/mcp
 ```
 
-Cursor / Windsurf / Cline / Claude Desktop: see <https://mcp.smarts.md> for the per-client config snippet.
+Cursor / Windsurf / Cline / Claude Desktop: see <https://smarts.md/connect> for the per-client config snippet.
 
 ## Tools
 
