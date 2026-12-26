@@ -9,7 +9,7 @@ module AdminRisk
   # a subjective risk score.
   class Profiler
     CACHE_TTL = 60.seconds
-    CACHE_VERSION = "v2"
+    CACHE_VERSION = "v3"
 
     Result = Struct.new(:contract, :chain, :summary, :risk_flags, :controls,
                         :evidence, :warnings,
@@ -53,8 +53,22 @@ module AdminRisk
         events: %w[Pause Unpause Paused Unpaused PauserChanged]
       },
       "blacklistable" => {
-        functions: %w[blacklist unBlacklist isBlacklisted blacklister],
-        events: %w[Blacklisted UnBlacklisted BlacklisterChanged]
+        # Spellings: Circle's FiatToken, then Tether's original token, Tether's
+        # newer tokens, StakedUSDe and Honey. `deny` is left out on purpose: in
+        # Dai it removes an authorized caller and freezes nobody.
+        functions: %w[
+          blacklist unBlacklist isBlacklisted blacklister
+          addBlackList removeBlackList isBlackListed getBlackListStatus destroyBlackFunds
+          addToBlockedList removeFromBlockedList destroyBlockedFunds
+          addToBlacklist removeFromBlacklist
+          setBlacklisted isBlacklistedWallet
+        ],
+        events: %w[
+          Blacklisted UnBlacklisted BlacklisterChanged
+          AddedBlackList RemovedBlackList DestroyedBlackFunds
+          BlockPlaced BlockReleased DestroyedBlockedFunds
+          BlacklistedStatusChanged
+        ]
       },
       "freezable" => {
         functions: %w[freeze unfreeze isFrozen],

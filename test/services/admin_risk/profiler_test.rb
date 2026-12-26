@@ -72,6 +72,36 @@ class AdminRisk::ProfilerTest < ActiveSupport::TestCase
     end
   end
 
+  test "detects blacklists under the names other issuers use" do
+    {
+      "Tether" => %w[addBlackList removeBlackList isBlackListed destroyBlackFunds],
+      "newer Tether" => %w[addToBlockedList removeFromBlockedList destroyBlockedFunds],
+      "StakedUSDe" => %w[addToBlacklist removeFromBlacklist],
+      "Honey" => %w[setBlacklisted isBlacklistedWallet]
+    }.each_with_index do |(issuer, names), i|
+      contract = Contract.create!(chain: chains(:ethereum), address: "0xb1ac#{i.to_s * 36}", name: issuer, abi: functions_abi(names))
+
+      profile = AdminRisk::Profiler.call(contract: contract)
+
+      assert_equal [ "blacklistable" ], profile.risk_flags, issuer
+      assert_equal names, profile.evidence.map { |e| e[:name] }, issuer
+      assert_equal "Detected blacklistable controls from the verified ABI.", profile.summary, issuer
+    end
+  end
+
+  test "does not read Dai's deny as a blacklist" do
+    contract = contracts(:empty_contract)
+    contract.update!(abi: functions_abi(%w[rely deny wards]))
+
+    refute_includes AdminRisk::Profiler.call(contract: contract).risk_flags, "blacklistable"
+  end
+
+  def functions_abi(names)
+    names.map do |name|
+      { "type" => "function", "name" => name, "inputs" => [ { "type" => "address" } ], "outputs" => [], "stateMutability" => "nonpayable" }
+    end
+  end
+
   test "returns neutral profile when no privileged controls are detected" do
     contract = contracts(:empty_contract)
     contract.update!(abi: [ { "type" => "function", "name" => "name", "inputs" => [], "outputs" => [ { "type" => "string" } ], "stateMutability" => "view" } ])
