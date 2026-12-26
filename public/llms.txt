@@ -1,6 +1,6 @@
 # smarts.md
 
-> Live docs for every verified smart contract. Point your AI agent at one URL and ask about any contract on Ethereum, Base, Arbitrum, Optimism, or Polygon. Each page pulls metadata from Etherscan, reads live state via Multicall3, and enriches with an AI-generated explanation.
+> Live docs for every verified smart contract. Point your AI agent at one URL and ask about any contract on Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood Chain, or Arc. Each page pulls metadata from Etherscan, reads live state via Multicall3, and enriches with an AI-generated explanation.
 
 Smarts is an AI-native documentation platform for smart contracts. Unlike static docs, every page is regenerated from on-chain state, so balances, prices, TVL, pause flags, and admin roles are always current.
 
@@ -8,7 +8,7 @@ Smarts is an AI-native documentation platform for smart contracts. Unlike static
 
 The fastest path: connect our MCP server once, then query any contract by chain+address or by a curated slug.
 
-- [MCP endpoint](https://smarts.md/mcp): Streamable HTTP transport (MCP spec 2025-03-26), 5 tools, no auth
+- [MCP endpoint](https://smarts.md/mcp): Streamable HTTP transport (MCP spec 2025-03-26), 18 tools, no auth
 - [MCP setup docs](https://mcp.smarts.md/): per-client config for Claude Code, Claude Desktop, Cursor, Windsurf, Cline
 - [Discovery manifest](https://smarts.md/.well-known/mcp.json): forward-looking JSON describing endpoint, transport, and tools
 
@@ -23,15 +23,28 @@ claude mcp add --transport http smarts https://smarts.md/mcp
 - `https://smarts.md/{chain}/{address}` — canonical, e.g. `/eth/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48`
 - `https://smarts.md/{slug}` — friendly form for curated contracts, e.g. `/usdc-eth`, `/usdc-base`, `/univ3-usdc-weth-eth`
 
-Supported chains (slug suffix in parentheses): Ethereum (`-eth`), Base (`-base`), Arbitrum (`-arbitrum`), Optimism (`-optimism`), Polygon (`-polygon`).
+Supported chains (slug suffix in parentheses): Ethereum (`-eth`), Base (`-base`), Arbitrum (`-arbitrum`), Optimism (`-optimism`), BNB Smart Chain (`-bnb`), Polygon (`-polygon`), Robinhood Chain (`-robinhood`), Arc (`-arc`).
 
 ## MCP tools
 
-- `get_contract_info` — verified metadata, protocol classification, adapter tag, function counts
-- `get_erc20_info` — live supply, price, market cap, issuer, admin controls (paused, owner, minter, blacklist)
-- `get_uniswap_v3_pool` — token pair, fee tier, both-direction price, liquidity, tick, TVL
-- `inspect_address` — classify EOA vs contract vs EIP-7702 wallet, plus balance, nonce, reverse ENS
-- `read_contract_state` — call any view/pure function by name with positional args; returns decoded output
+- `find_uniswap_v3_pools` — Every Uniswap V3 pool for a token pair (one per fee tier): address, liquidity, tick, spot price.
+- `get_contract_info` — Metadata about a verified contract: name, classification, adapter, function counts.
+- `get_contract_source` — Fetch the verified Solidity source: file index, single-file content, or substring grep across files.
+- `get_admin_risk` — Current admin / risk profile for a verified contract: detected controls, current values, and warnings.
+- `get_aave_v3_market` — Live Aave V3 market: per-asset supply/borrow APY, supplied and borrowed in USD, utilization, LTV, caps, frozen/paused.
+- `get_erc20_info` — Live token state: formatted supply, price, market cap, issuer, admin controls (paused/owner/minter/…).
+- `get_polymarket_market` — Polymarket market state by slug or condition ID: outcomes, prices when present, resolution payouts, and CTF position IDs.
+- `get_polymarket_position` — Wallet balances for explicit Polymarket markets by condition ID or slug, including redeemable resolved outcomes.
+- `get_polymarket_resolution` — Resolution audit for a Polymarket market: CTF payout vector from chain, Gamma closed/open status, outcome IDs, and consistency flags.
+- `get_protocol_tvl` — DefiLlama protocol TVL: total, 1d/7d change, borrowed, per-chain breakdown.
+- `get_recent_events` — Most recent events emitted by a contract, decoded against its ABI. Filter by event name; unknown topics return raw.
+- `get_stablecoin_supply` — DefiLlama stablecoin supply: circulating, 1d/7d change, peg, price, per-chain breakdown.
+- `get_uniswap_v3_pool` — Live pool state: token pair, fee, both-direction price, liquidity, tick, TVL.
+- `get_vault` — ERC-4626 vault: underlying asset, total assets, share price, TVL, and the markets a Morpho vault lends to.
+- `get_yield_pools` — DefiLlama yield pools on supported chains, filtered by project / chain / token, with base and reward APY.
+- `inspect_address` — Classifies any address as EOA / contract / EIP-7702 wallet, plus balance, nonce, and reverse ENS.
+- `quote_uniswap_v3_swap` — Uniswap V3 swap quote per fee tier: amount out, execution vs spot price, price impact, gas estimate.
+- `read_contract_state` — Read any view/pure function by name, with positional args. Returns decoded output.
 
 ## Featured contracts (stable references)
 

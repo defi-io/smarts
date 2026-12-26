@@ -134,7 +134,7 @@ class MarketingController < ApplicationController
   end
 
   def sitemap
-    @sitemap = Marketing::SitemapBuilder.call(contract_limit: 50)
+    @sitemap = Marketing::SitemapBuilder.call(contract_limit: nil)
     expires_in 12.hours, public: true
   end
 

@@ -20,14 +20,24 @@ Cursor / Windsurf / Cline / Claude Desktop: see <https://mcp.smarts.md> for the 
 
 | tool | what |
 |---|---|
-| `get_contract_info`    | metadata + classification + adapter tag |
-| `get_contract_source`  | source index, file content, or grep across verified Solidity source |
-| `get_erc20_info`       | supply, price, market cap, issuer, admin controls |
-| `get_governance_timeline` | privileged-event history: role changes, upgrades, pauses, blacklisting, minter config |
-| `get_recent_events`    | recent decoded contract events, optionally filtered by event name |
-| `get_uniswap_v3_pool`  | pair, fee, price, liquidity, tick, TVL |
-| `inspect_address`      | EOA vs contract, balance, nonce, reverse ENS |
-| `read_contract_state`  | any view/pure function with args |
+| `find_uniswap_v3_pools` | Every Uniswap V3 pool for a token pair (one per fee tier): address, liquidity, tick, spot price. |
+| `get_contract_info` | Metadata about a verified contract: name, classification, adapter, function counts. |
+| `get_contract_source` | Fetch the verified Solidity source: file index, single-file content, or substring grep across files. |
+| `get_admin_risk` | Current admin / risk profile for a verified contract: detected controls, current values, and warnings. |
+| `get_aave_v3_market` | Live Aave V3 market: per-asset supply/borrow APY, supplied and borrowed in USD, utilization, LTV, caps, frozen/paused. |
+| `get_erc20_info` | Live token state: formatted supply, price, market cap, issuer, admin controls (paused/owner/minter/…). |
+| `get_polymarket_market` | Polymarket market state by slug or condition ID: outcomes, prices when present, resolution payouts, and CTF position IDs. |
+| `get_polymarket_position` | Wallet balances for explicit Polymarket markets by condition ID or slug, including redeemable resolved outcomes. |
+| `get_polymarket_resolution` | Resolution audit for a Polymarket market: CTF payout vector from chain, Gamma closed/open status, outcome IDs, and consistency flags. |
+| `get_protocol_tvl` | DefiLlama protocol TVL: total, 1d/7d change, borrowed, per-chain breakdown. |
+| `get_recent_events` | Most recent events emitted by a contract, decoded against its ABI. Filter by event name; unknown topics return raw. |
+| `get_stablecoin_supply` | DefiLlama stablecoin supply: circulating, 1d/7d change, peg, price, per-chain breakdown. |
+| `get_uniswap_v3_pool` | Live pool state: token pair, fee, both-direction price, liquidity, tick, TVL. |
+| `get_vault` | ERC-4626 vault: underlying asset, total assets, share price, TVL, and the markets a Morpho vault lends to. |
+| `get_yield_pools` | DefiLlama yield pools on supported chains, filtered by project / chain / token, with base and reward APY. |
+| `inspect_address` | Classifies any address as EOA / contract / EIP-7702 wallet, plus balance, nonce, and reverse ENS. |
+| `quote_uniswap_v3_swap` | Uniswap V3 swap quote per fee tier: amount out, execution vs spot price, price impact, gas estimate. |
+| `read_contract_state` | Read any view/pure function by name, with positional args. Returns decoded output. |
 
 ## Curated shortcuts
 

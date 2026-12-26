@@ -1,4 +1,6 @@
-# Smarts Now Covers 50 EVM Chains: A Full Map From Ethereum to the Long Tail
+# Smarts and EVM Chains: From 50 in May 2026 to 8 Today
+
+> **Update, December 24, 2026:** Smarts now supports 8 chains: Ethereum, Base, BNB Smart Chain, Arbitrum, Optimism, Polygon, Robinhood Chain and Arc. We retired 22 testnets and 23 mainnets where we could only show source code and ABIs, not live state. The article below is the original from May 2026 and describes the 50-chain setup of that time.
 
 In May 2026, we reached a milestone: **Smarts now officially supports 50 EVM chains**.
 

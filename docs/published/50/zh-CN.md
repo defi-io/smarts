@@ -1,4 +1,6 @@
-# Smarts 现已覆盖 50 条 EVM 链：从以太坊到长尾生态的完整地图
+# Smarts 支持的 EVM 链：从 2026 年 5 月的 50 条到现在的 8 条
+
+> **2026 年 12 月 24 日更新：** Smarts 现在支持 8 条链：Ethereum、Base、BNB Smart Chain、Arbitrum、Optimism、Polygon、Robinhood Chain 和 Arc。22 条测试网，以及 23 条只能看源码和 ABI、读不到实时状态的主网已经下线。下面是 2026 年 5 月的原文，写的是当时 50 条链的情况。
 
 2026 年 5 月，我们达成了一个里程碑：**Smarts 正式支持 50 条 EVM 链**。
 

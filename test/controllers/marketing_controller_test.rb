@@ -320,7 +320,7 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "sitemap.xml exposes the top 50 canonical contract URLs" do
+  test "sitemap.xml exposes every canonical contract URL" do
     Article.create!(
       slug: "1z",
       user: users(:one),
@@ -338,14 +338,21 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     assert_equal "application/xml", response.media_type
 
     urls = response.body.scan(%r{<loc>([^<]+)</loc>}).flatten
-    expected_length = 50 + Article.published.first.available_locales.length + 1 + Chain.for_display.length
+    expected_length = ContractSlugResolver.canonical_slugs.length + Article.published.first.available_locales.length + 1 + Chain.for_display.length
     assert_equal expected_length, urls.length
     assert_equal "https://smarts.md/usdc-eth", urls.first
+    assert_includes urls, "https://smarts.md/wpol-polygon"
     refute_includes urls, "https://smarts.md/wmatic-polygon"
     assert_includes urls, "https://smarts.md/1z"
     assert_includes urls, "https://smarts.md/cn/1z"
     assert_includes urls, "https://smarts.md/chains"
     assert_includes urls, "https://smarts.md/chains/eth"
+  end
+
+  test "llms.txt lists every MCP tool" do
+    text = Rails.public_path.join("llms.txt").read
+    MarketingController::MCP_TOOLS.each { |tool| assert_includes text, "`#{tool[:name]}`" }
+    assert_includes text, "#{MarketingController::MCP_TOOLS.size} tools"
   end
 
   test "robots.txt advertises the sitemap" do
