@@ -65,7 +65,7 @@ gem "redcarpet", "~> 3.6"
 gem "oauth", "~> 1.1"
 
 # AI doc generation via Claude
-gem "ruby_llm", "~> 1.15"
+gem "ruby_llm", "~> 2.3"
 
 # MCP server for AI-agent access to contract docs
 # Official Anthropic Ruby SDK — supports Streamable HTTP transport
