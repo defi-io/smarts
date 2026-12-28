@@ -78,6 +78,7 @@
           <% unless authenticated? %><%= link_to t('nav.sign_in'), new_session_path, class: "hover:text-primary" %><% end %>
         </div>
       </div>
+      <div class="mt-6 text-center text-xs"><%= render "shared/simple_analytics_link" %></div>
     </footer>
     <!-- 100% privacy-first analytics -->
     <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
