@@ -1,0 +1,14 @@
+{
+  "category": "stablecoins",
+  "subcategory": "issuers",
+  "title": {
+    "en": "Can PYUSD be frozen or wiped? 333 freezes, 1 unfreeze",
+    "zh-CN": "PYUSD 能冻结清零吗？部署以来冻结 333 次",
+    "zh-TW": "PYUSD 能凍結清零嗎？部署以來凍結 333 次"
+  },
+  "summary": {
+    "en": "As of Nov 16, 2026, Ethereum's PYUSD contract logged 333 freezes, 1 unfreeze and 2 wipes. One address with no contract code held the freeze and wipe keys.",
+    "zh-CN": "截至 2026 年 11 月 16 日，以太坊 PYUSD 合约部署以来冻结 333 次、解冻 1 次、清零 2 次。冻结和清零权限在同一个没有合约代码的地址上。",
+    "zh-TW": "截至 2026 年 11 月 16 日，以太坊 PYUSD 合約部署以來凍結 333 次、解凍 1 次、清零 2 次。凍結和清零權限在同一個沒有合約代碼的地址上。"
+  }
+}
