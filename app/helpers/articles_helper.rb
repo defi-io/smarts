@@ -66,10 +66,10 @@ module ArticlesHelper
       when 3 then "ml-4"
       else "ml-8"
       end
-      font_class = header[:level] == 2 ? "font-medium text-gray-800" : "text-gray-500"
-      bullet = header[:level] >= 3 ? "<span class=\"text-gray-300 mr-1.5\">•</span>" : ""
+      font_class = header[:level] == 2 ? "font-medium text-base-content/80" : "text-base-content/60"
+      bullet = header[:level] >= 3 ? "<span class=\"text-base-content/40 mr-1.5\">•</span>" : ""
       toc_html += "<a href=\"##{header[:slug]}\" "
-      toc_html += "class=\"block text-sm #{font_class} hover:text-blue-700 transition #{margin_class}\">"
+      toc_html += "class=\"block text-sm #{font_class} hover:text-primary transition #{margin_class}\">"
       toc_html += "#{bullet}#{header[:text]}</a>"
     end
     toc_html += "</nav>"

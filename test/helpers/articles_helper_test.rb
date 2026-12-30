@@ -22,4 +22,12 @@ class ArticlesHelperTest < ActionView::TestCase
     refute_includes html, "<script>"
     assert_includes html, "<strong>safe</strong>"
   end
+
+  test "table of contents uses theme colors so it stays readable in dark mode" do
+    render_article_markdown("## Freeze\n\n### Roles\n")
+    toc = render_table_of_contents
+
+    assert_match "text-base-content", toc
+    assert_no_match(/text-(gray|slate|blue)-\d/, toc)
+  end
 end
