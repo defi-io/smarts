@@ -1,0 +1,14 @@
+{
+  "category": "stablecoins",
+  "subcategory": "issuers",
+  "title": {
+    "en": "Can USDT, USDC or DAI freeze your money? What the code allows",
+    "zh-CN": "USDT、USDC 冻结地址后钱会怎样",
+    "zh-TW": "USDT、USDC 凍結地址後錢會怎樣"
+  },
+  "summary": {
+    "en": "USDT, USDC, PYUSD and USD1 can freeze addresses; USDS and DAI can't. What their Ethereum contracts allow, as of 2026-11-08.",
+    "zh-CN": "以太坊上 6 个美元稳定币里，USDT、USDC、PYUSD、USD1 能冻结地址，USDS 和 DAI 没有冻结键。数据截至 2026-11-08。",
+    "zh-TW": "以太坊上 6 個美元穩定幣裡，USDT、USDC、PYUSD、USD1 能凍結地址，USDS 和 DAI 沒有凍結鍵。數據截至 2026-11-08。"
+  }
+}
