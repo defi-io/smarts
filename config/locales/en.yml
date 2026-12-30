@@ -37,10 +37,7 @@ en:
     my: "My"
     sign_in: "Sign in"
     theme:
-      label: "Theme"
-      system: "System"
-      light: "Light"
-      dark: "Dark"
+      label: "Switch between light and dark"
   footer:
     built_by: "Built by"
 

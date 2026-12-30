@@ -492,12 +492,11 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "theme switcher is translated and the saved theme applies before the stylesheets" do
-    { "/" => %w[System Light Dark], "/cn" => %w[跟随系统 浅色 深色], "/tw" => %w[跟隨系統 淺色 深色] }.each do |path, labels|
+  test "theme button is translated and the saved theme applies before the stylesheets" do
+    { "/" => "Switch between light and dark", "/cn" => "切换浅色和深色", "/tw" => "切換淺色和深色" }.each do |path, label|
       get path
 
-      assert_equal labels, css_select("nav [data-theme-choice]").map { |option| option.text.strip }
-      assert_equal %w[system light dark], css_select("nav [data-theme-choice]").map { |option| option["data-theme-choice"] }
+      assert_select "nav button[data-action='theme-switcher#toggle'][aria-label=?]", label, count: 1
       assert_operator response.body.index("dataset.theme"), :<, response.body.index('rel="stylesheet"')
       assert_select "html[data-theme]", false, "pages are publicly cached, so the server must not render a theme"
     end

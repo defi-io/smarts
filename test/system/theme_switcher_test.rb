@@ -6,55 +6,34 @@ class ThemeSwitcherTest < ApplicationSystemTestCase
 
   teardown { emulate_system_theme(LIGHT) }
 
-  test "follows the system until a theme is picked, and remembers the pick" do
+  test "follows the system until the first click, then switches with each click" do
     emulate_system_theme(DARK)
     visit "/chains"
     assert_equal DARK, rendered_theme
 
-    pick "Light"
+    switch_theme
     assert_equal LIGHT, rendered_theme
 
     visit "/articles"
     assert_equal LIGHT, rendered_theme
-    click_button "Theme"
-    assert_selector "button[aria-pressed='true']", text: "Light"
-    click_button "Light"
 
-    pick "System"
-    assert_equal DARK, rendered_theme
-    visit "/chains"
+    switch_theme
     assert_equal DARK, rendered_theme
   end
 
   test "a saved dark theme overrides a light system" do
     emulate_system_theme(LIGHT)
     visit "/chains"
-    pick "Dark"
+    switch_theme
     page.refresh
 
     assert_equal DARK, rendered_theme
   end
 
-  test "the menu closes on escape and on an outside click" do
-    visit "/chains"
-
-    click_button "Theme"
-    assert_button "Dark"
-    find("body").send_keys(:escape)
-    assert_no_button "Dark"
-
-    click_button "Theme"
-    assert_button "Dark"
-    find("h1").click
-    assert_no_button "Dark"
-  end
-
   private
 
-  def pick(name)
-    click_button "Theme"
-    click_button name
-    assert_no_button name
+  def switch_theme
+    click_button "Switch between light and dark"
   end
 
   # daisyUI sets color-scheme with each theme, so this is what is really painted.
