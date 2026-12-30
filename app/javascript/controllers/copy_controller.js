@@ -12,6 +12,8 @@ const LABELS = {
   "zh-TW": { copied: "已複製", failed: "複製失敗" }
 }
 
+const CHECK = '<svg class="mr-1 inline-block h-3.5 w-3.5 align-[-0.125em]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>'
+
 export default class extends Controller {
   static values = { text: String }
 
@@ -19,14 +21,13 @@ export default class extends Controller {
     const button = event.currentTarget
     const labels = LABELS[document.documentElement.lang] || LABELS.en
     this.original ||= button.textContent // a second click must not save "Copied" as the original
-    let label = labels.copied
     try {
       await navigator.clipboard.writeText(this.textValue)
+      button.innerHTML = CHECK + labels.copied
     } catch (err) {
       console.error("[copy] clipboard write failed", err)
-      label = labels.failed
+      button.textContent = labels.failed
     }
-    button.textContent = label
     clearTimeout(this.timer)
     this.timer = setTimeout(() => { button.textContent = this.original }, 1500)
   }
