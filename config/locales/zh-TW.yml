@@ -5,10 +5,7 @@
     my: "我的"
     sign_in: "登入"
     theme:
-      label: "主題"
-      system: "跟隨系統"
-      light: "淺色"
-      dark: "深色"
+      label: "切換淺色和深色"
   footer:
     built_by: "構建者"
 
