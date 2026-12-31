@@ -1,0 +1,14 @@
+{
+  "category": "stablecoins",
+  "subcategory": "issuers",
+  "title": {
+    "en": "Who can mint USDC on Ethereum? 21 addresses, 4 in steady use",
+    "zh-CN": "以太坊谁能铸 USDC？21 个地址有权限，4 个常用",
+    "zh-TW": "以太坊誰能鑄 USDC？21 個地址有權限，4 個常用"
+  },
+  "summary": {
+    "en": "As of Nov 8, 2026, 21 addresses held USDC minting rights on Ethereum. 4 were in steady use, with 1.513 billion USDC of allowance left.",
+    "zh-CN": "截至 2026 年 11 月 8 日，以太坊上有 21 个地址持有 USDC 铸币权，其中 4 个在持续工作，剩余铸币额度合计 15.13 亿 USDC。",
+    "zh-TW": "截至 2026 年 11 月 8 日，以太坊上有 21 個地址持有 USDC 鑄幣權，其中 4 個在持續工作，剩餘鑄幣額度合計 15.13 億 USDC。"
+  }
+}
