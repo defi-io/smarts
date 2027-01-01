@@ -106,7 +106,7 @@ smarts.md + Claude gives you:
 
 That matters for:
 
-- **Traders**: understand when liquidity is deepest.
+- **Traders**: understand when liquidity is deepest. To see what your own amount would get right now, ask for a quote on [defi.io](https://defi.io/en), a swap page we built.
 - **LPs**: see how their liquidity is used and where fees come from.
 - **Researchers**: access first-party raw data for onchain microstructure.
 - **Developers**: build automated strategies on top of live trade flow.

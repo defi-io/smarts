@@ -68,6 +68,8 @@ That means "my money was frozen" describes very different situations depending o
 
 USDS and DAI are outside this comparison because their contracts have no freeze function.
 
+Issuers of tokenized stocks can block an address as well. asset.org has read the terms and contracts of five of them and compares [what each can do](https://asset.org/guides/tokenized-stock-freeze).
+
 ## Five questions to ask about any stablecoin
 
 The table works as a checklist if you accept payment in stablecoins, manage funds with them, or are sizing up a newly issued one.
