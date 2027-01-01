@@ -57,7 +57,7 @@
 
 所以“我的錢被凍結了”這句話，在不同的幣上意味著完全不同的處境。在 USDC 上，錢還在等一個解封決定；在另外三個幣上，錢有可能已經不在那個地址裡了。
 
-股票代幣的發行方同樣能攔住單個地址。asset.org 讀了五家的條款和合約，[對比了各家能做到哪一步](https://asset.org/zh-CN/guides/tokenized-stock-freeze)（簡體）。
+股票代幣的發行方同樣能攔住單個地址。asset.org 讀了五家的條款和合約，[對比了各家能做什麼](https://asset.org/zh-CN/guides/tokenized-stock-freeze)（簡體）。
 
 ## 拿到一個穩定幣，先問這五個問題
 
