@@ -77,7 +77,7 @@ This covers only Ethereum mainnet. DefiLlama puts PYUSD across all chains at abo
 ## What this means if you use PYUSD
 
 1. Before receiving or sending, you can check `isFrozen(address)`, a free query. Transfers to a frozen address fail, and a frozen address can neither send nor receive.
-2. Plan as if a freeze is unlikely to be reversed. Freezes apply per address, so in the worst case a large balance kept at a single address is all caught by one freeze. Tokenized stocks can be frozen per address too; asset.org compares [the terms and contracts of five issuers](https://asset.org/guides/tokenized-stock-freeze).
+2. Plan as if a freeze is unlikely to be reversed. Freezes apply per address, so in the worst case a large balance kept at a single address is all caught by one freeze. Tokenized stocks can be frozen per address too, according to asset.org, which compares [the terms and contracts of five issuers](https://asset.org/guides/tokenized-stock-freeze).
 3. From time to time, read `owner()`, `supplyControl()` and the implementation address. A change in any of them means the keys or rules changed. Also check whether `owner` has contract code; in August 2025 it changed from a contract to an ordinary address.
 
 ## Data notes
