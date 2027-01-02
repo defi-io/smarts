@@ -1,12 +1,13 @@
 require "test_helper"
 
 class McpCallsTest < ActionDispatch::IntegrationTest
+  CLOUDFLARE = { "X-Forwarded-For" => "172.70.1.1" }.freeze # the address kamal-proxy saw: a Cloudflare edge node
   HEADERS = { "Content-Type" => "application/json", "Accept" => "application/json, text/event-stream" }.freeze
 
   test "initialize keeps clientInfo and request facts, never the raw IP" do
     mcp({ jsonrpc: "2.0", id: 1, method: "initialize",
           params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "cursor", version: "1.2" } } },
-        headers: { "CF-Connecting-IP" => "203.0.113.7", "CF-IPCountry" => "CA", "User-Agent" => "Cursor/1.2" }, query: "?via=X")
+        headers: CLOUDFLARE.merge("CF-Connecting-IP" => "203.0.113.7", "CF-IPCountry" => "CA", "User-Agent" => "Cursor/1.2"), query: "?via=X")
 
     assert_response :success
     call = McpCall.sole
@@ -63,25 +64,37 @@ class McpCallsTest < ActionDispatch::IntegrationTest
   test "own: ?src= tag or an IP listed in MCP_OWN_IPS" do
     with_env("MCP_OWN_IPS" => "198.51.100.1, 2001:DB8:0:0::1") do
       [ "198.51.100.1", "2001:db8::1", "198.51.100.2" ].each do |ip|
-        mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, headers: { "CF-Connecting-IP" => ip })
+        mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, headers: CLOUDFLARE.merge("CF-Connecting-IP" => ip))
       end
-      mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, headers: { "CF-Connecting-IP" => "198.51.100.3" }, query: "?src=grokbot")
+      mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, headers: CLOUDFLARE.merge("CF-Connecting-IP" => "198.51.100.3"), query: "?src=grokbot")
     end
 
     assert_equal [ true, true, false, true ], McpCall.order(:id).pluck(:own)
   end
 
-  test "the caller IP is CF-Connecting-IP, then X-Forwarded-For, then REMOTE_ADDR" do
+  test "the caller IP is CF-Connecting-IP behind Cloudflare, else X-Forwarded-For, then REMOTE_ADDR" do
     list = { jsonrpc: "2.0", id: 1, method: "tools/list" }
-    mcp(list, headers: { "CF-Connecting-IP" => "203.0.113.1", "X-Forwarded-For" => "203.0.113.2" })
+    mcp(list, headers: CLOUDFLARE.merge("CF-Connecting-IP" => "203.0.113.1"))
     mcp(list, headers: { "X-Forwarded-For" => "203.0.113.2, 10.0.0.1" })
     mcp(list, headers: { "REMOTE_ADDR" => "203.0.113.3" })
 
     assert_equal %w[203.0.113.1 203.0.113.2 203.0.113.3].map { McpCall.ip_hash(_1) }, McpCall.order(:id).pluck(:caller)
   end
 
+  test "a direct caller cannot pose as another IP, a country or one of our own" do
+    with_env("MCP_OWN_IPS" => "198.51.100.1") do
+      mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" },
+          headers: { "X-Forwarded-For" => "198.51.100.9", "CF-Connecting-IP" => "198.51.100.1", "CF-IPCountry" => "CA" })
+    end
+
+    call = McpCall.sole
+    assert_equal McpCall.ip_hash("198.51.100.9"), call.caller
+    assert_nil call.country
+    assert_not call.own
+  end
+
   test "REST calls are recorded, successes and failures" do
-    get "/api/v1/get_erc20_info?slug=nope-eth&via=tg", headers: { "CF-Connecting-IP" => "203.0.113.9" }
+    get "/api/v1/get_erc20_info?slug=nope-eth&via=tg", headers: CLOUDFLARE.merge("CF-Connecting-IP" => "203.0.113.9")
     assert_response :unprocessable_entity
     get "/api/v1/made_up"
     assert_response :not_found
