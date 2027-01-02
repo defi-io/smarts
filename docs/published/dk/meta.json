@@ -1,0 +1,14 @@
+{
+  "category": "stablecoins",
+  "subcategory": "issuers",
+  "title": {
+    "en": "Can USDS or DAI be frozen, and who can change the rules?",
+    "zh-CN": "USDS、DAI 能被冻结吗？谁能改规则",
+    "zh-TW": "USDS、DAI 能被凍結嗎？誰能改規則"
+  },
+  "summary": {
+    "en": "As of Nov 16, 2026, USDS and DAI token code had no freeze function. Governance delay was 48 hours; 2.685B USDC sat in the LitePSM pocket.",
+    "zh-CN": "截至 2026 年 11 月 16 日，USDS 和 DAI 代币合约没有冻结功能；治理延时 48 小时，LitePSM 口袋地址里有 26.85 亿 USDC。",
+    "zh-TW": "截至 2026 年 11 月 16 日，USDS 和 DAI 代幣合約沒有凍結功能；治理延時 48 小時，LitePSM 口袋地址裡有 26.85 億 USDC。"
+  }
+}
