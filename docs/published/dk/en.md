@@ -75,7 +75,7 @@ USDC's `transferFrom` checks whether the sending address is blacklisted. The poc
 
 ## Data notes
 
-- State readings: Ethereum block 26427653 (November 16, 2026, 12:40 UTC). Only system contract addresses come from Sky's registry, Chainlog (entry point `0xdA0Ab1e0017DEbCd72Be8599041a2aa3bA7e740F`). The implementation comes from `getImplementation()`, the `hat` from `hat()`. Source checked on smarts.md.
+- State readings: Ethereum block 26427653 (November 16, 2026, 12:40 UTC). The addresses of the system contracts and of the LitePSM pocket come from Sky's registry, Chainlog (entry point `0xdA0Ab1e0017DEbCd72Be8599041a2aa3bA7e740F`). The implementation comes from `getImplementation()`, the `hat` from `hat()`. Source checked on smarts.md.
 - Governance: `plot`, `exec`, `drop` and `setDelay` logs from DSPause and `Lift` events from Chief, blocks 24558868 to 26427653 (March 1 to November 16, 2026).
 - Token permissions: USDS `Rely`, `Deny` and `Upgraded` events from block 20000000; DAI `rely` and `deny` logs from block 8900000, covering deployment onward.
 - Monthly balances: `balanceOf` at the first block after 00:00 UTC on the 1st of each month.
@@ -85,3 +85,4 @@ USDC's `transferFrom` checks whether the sending address is blacklisted. The poc
 - DSPause: `0xbe286431454714f511008713973d3b053a2d38f3`
 - Chief: `0x929d9a1435662357f54adcf64dcee4d6b867a6f9`
 - LitePSM pocket: `0x37305b1cd40574e4c5ce33f8e8306be057fd7341`
+- This article describes only what the contracts can do and what is already recorded on-chain. It makes no judgment about how any party will use these powers. All times are UTC.
