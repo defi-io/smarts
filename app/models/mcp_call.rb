@@ -20,17 +20,17 @@ class McpCall < ApplicationRecord
         created_at: now,
         caller: caller,
         ua: clean(request.user_agent, 200),
-        country: clean(request.get_header("HTTP_CF_IPCOUNTRY"), 2),
+        country: clean(ClientAddress.country(request), 2),
         via: tag_param(request, "via"),
         src: src,
         own: src.present? || own_ips.any? { ip_hash(_1, at: now) == caller }
       }
     end
 
-    # Behind Cloudflare the visitor is in CF-Connecting-IP; otherwise Rack reads
-    # X-Forwarded-For (set by the proxy) and then REMOTE_ADDR.
+    # CF-Connecting-IP only when Cloudflare connected to us, otherwise the
+    # connecting address itself (see ClientAddress).
     def client_ip(request)
-      normalize_ip(request.get_header("HTTP_CF_CONNECTING_IP").presence || request.ip)
+      normalize_ip(ClientAddress.ip(request))
     end
 
     # Keyed hash that changes every month: enough to count distinct callers,
