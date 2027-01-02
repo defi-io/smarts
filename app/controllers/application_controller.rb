@@ -1,4 +1,8 @@
 class ApplicationController < ActionController::Base
+  # request.remote_ip (rate_limit's default key, sessions.ip_address) is the visitor, not the Cloudflare edge node.
+  # Prepended so it runs before anything reads it. See ClientAddress.
+  prepend_before_action { request.remote_ip = ClientAddress.ip(request) }
+
   include Authentication
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern

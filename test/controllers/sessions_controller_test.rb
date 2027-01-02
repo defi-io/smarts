@@ -15,6 +15,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_id]
   end
 
+  test "the session keeps the visitor's address: CF-Connecting-IP only behind Cloudflare" do
+    { "172.70.1.1" => "203.0.113.7", "198.51.100.9" => "198.51.100.9" }.each do |peer, expected|
+      post session_path, params: { email_address: @user.email_address, password: "password" },
+                         headers: { "X-Forwarded-For" => peer, "CF-Connecting-IP" => "203.0.113.7" }
+
+      assert_equal expected, Session.order(:id).last.ip_address
+    end
+  end
+
   test "create with invalid credentials" do
     post session_path, params: { email_address: @user.email_address, password: "wrong" }
 
