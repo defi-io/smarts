@@ -78,6 +78,7 @@ Rails.application.routes.draw do
   # `Authorization: Bearer <publish_token>` and surfaces the user on
   # `Current.mcp_user` for downstream tools.
   mcp_app = Rack::Builder.new do
+    use McpCallRecorder # usage rows in mcp_calls, see bin/rails mcp:stats
     use McpBearerAuth
     run ->(env) { (Current.mcp_user ? publisher_mcp : public_mcp).call(env) }
   end.to_app

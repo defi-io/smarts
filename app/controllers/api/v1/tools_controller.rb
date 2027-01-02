@@ -13,6 +13,8 @@ module Api
     class ToolsController < ApplicationController
       allow_unauthenticated_access
       skip_forgery_protection
+      before_action { @started = Process.clock_gettime(Process::CLOCK_MONOTONIC) }
+      after_action :record_call
 
       # Public tools only — auth-gated publishing tools are excluded.
       TOOL_MAP = {
@@ -60,6 +62,30 @@ module Api
       end
 
       private
+
+      # One mcp_calls row per REST tool call. Never breaks the response.
+      def record_call
+        failed = response.status >= 400
+        McpCall.create!(
+          McpCall.request_attributes(request).merge(
+            channel: "rest",
+            rpc_method: "tools/call",
+            tool: McpCall.clean(params[:tool_name], 64),
+            status: response.status,
+            tool_error: failed,
+            error: (McpCall.error_text(error_message) if failed),
+            duration_ms: ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started) * 1000).round
+          )
+        )
+      rescue StandardError => e
+        Rails.logger.warn("[Api::V1::ToolsController] not recorded: #{e.class}: #{e.message.to_s.slice(0, 200)}")
+      end
+
+      def error_message
+        JSON.parse(response.body)["error"]
+      rescue JSON::ParserError
+        "HTTP #{response.status}"
+      end
 
       # Introspect the tool's input_schema to build keyword args from query
       # params, coercing types where needed.

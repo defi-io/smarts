@@ -34,6 +34,8 @@ env:
     - POSTGRES_PASSWORD
     - ROBINHOOD_RPC_URL
     - ARC_RPC_URL
+    # our own IPs, comma separated: their MCP/REST calls are marked own in mcp_calls
+    - MCP_OWN_IPS
   clear:
     RAILS_ENV: production
     DB_HOST: smarts-db

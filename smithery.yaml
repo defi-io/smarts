@@ -16,9 +16,12 @@ name: smarts
 displayName: Smarts — Live docs for every smart contract
 description: |
   MCP server exposing live on-chain state of any verified smart contract on
-  Ethereum, Base, Arbitrum, Optimism, and Polygon. Five tools: ERC-20 info,
-  Uniswap V3 pool state, address classification (EOA / contract / EIP-7702),
-  contract metadata, and arbitrary view-function calls.
+  Ethereum, Base, Arbitrum, Optimism, BNB Smart Chain, Polygon, Robinhood
+  Chain, and Arc. 18 tools: contract metadata, source and admin risk, view
+  function calls and recent events, address classification, ERC-20 info,
+  Uniswap V3 pools, pool discovery and swap quotes, Aave V3 markets, ERC-4626
+  vaults, DefiLlama stablecoin supply / protocol TVL / yield pools, and
+  Polymarket market, position and resolution data.
 homepage: https://smarts.md
 repository: https://github.com/defi-io/smarts
 issues: https://github.com/defi-io/smarts/issues

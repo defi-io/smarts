@@ -10,3 +10,6 @@
 #     schedule: at 5am every day
 
 production:
+  purge_old_mcp_calls:
+    command: "McpCall.purge_old!"
+    schedule: at 4am every day

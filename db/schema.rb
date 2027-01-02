@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.index ["contract_id", "category"], name: "index_governance_events_on_contract_and_category"
     t.index ["contract_id", "tx_hash", "log_index"], name: "index_governance_events_unique", unique: true
     t.index ["contract_id"], name: "index_governance_events_on_contract_id"
+  end
+
+  create_table "mcp_calls", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "channel", null: false
+    t.string "caller", null: false
+    t.string "rpc_method", null: false
+    t.string "tool"
+    t.boolean "tool_error", default: false, null: false
+    t.string "error"
+    t.integer "status", null: false
+    t.string "client"
+    t.string "client_version"
+    t.string "ua"
+    t.string "country"
+    t.string "via"
+    t.string "src"
+    t.boolean "own", default: false, null: false
+    t.integer "duration_ms"
+    t.index ["caller", "created_at"], name: "index_mcp_calls_on_caller_and_created_at"
+    t.index ["created_at"], name: "index_mcp_calls_on_created_at"
   end
 
   create_table "protocol_templates", force: :cascade do |t|
